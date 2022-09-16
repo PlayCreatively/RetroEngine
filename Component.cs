@@ -1,31 +1,52 @@
 ﻿using Microsoft.Xna.Framework;
-using System;
 
 namespace MonoGame.Entity
 {
-	public abstract class Component : IUpdateable
+	public interface IComponent: IComponent<IGameObject>
 	{
-		internal GameObject gameObject { get; init; }
-		public GameObject GameObject => gameObject;
-		public T GetComponent<T>() where T : Component => gameObject.GetComponent<T>();
-		public bool Enabled { get; set; }
-		public int UpdateOrder { get; set; }
+	}
+	public interface IComponent<T> where T : IGameObject
+	{
+        T GameObject { get; }
+        internal void Initialize(T gameObject);
+    }
 
-		public event EventHandler<EventArgs> EnabledChanged;
-		public event EventHandler<EventArgs> UpdateOrderChanged;
+	//public abstract class Component : Component<IGameObject>, IComponent<IGameObject>{ }
 
-		internal void InOnAssign(in GameObject gameObject) => OnAssign(gameObject);
+	public abstract class Component<T> : GameComponent, IComponent<T> where T : IGameObject
+    {
+		internal T gameObject;
+		public T GameObject => gameObject;
+		public Vector2 Position
+		{
+			get => gameObject.Position;
+			set => gameObject.Position = value;
+		}
+
+		public G AddComponent<G>(G component) where G : IComponent<IGameObject>, new()
+		{
+            G newComponent = new G();
+            gameObject.Components.Add(newComponent);
+            newComponent.Initialize(gameObject);
+            return newComponent;
+        }
+		public G GetComponent<G>() where G : Component<IGameObject> => gameObject.GetComponent<G,T>();
 
 		protected virtual void OnAssign(in GameObject gameObject) { }
 
-		public Component() { }
-		public Component(GameObject gameObject)
-        {
+		public void Initialize(T gameObject)
+		{
 			this.gameObject = gameObject;
-			gameObject.components.Add(this);
-        }
+			Game.Components.Add(this);
+			Start();
+		}
 
-		public virtual void Init() { }
-		public abstract void Update(GameTime gameTime);
+		~Component()
+		{
+			Game.Components.Remove(this);
+		}
+		protected virtual void Start() { }
+
+		public Component() : base(GameLoop.Main) { }
 	}
 }

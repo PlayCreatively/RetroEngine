@@ -1,28 +1,37 @@
 ﻿using Microsoft.Xna.Framework;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
+#nullable enable
 
 namespace MonoGame.Entity
 {
-	public class GameObject
+	public interface IInitialize
 	{
-		public readonly string name;
+		void Initialize();
+	}
+	public interface IHasPosition
+	{
+		public Vector2 Position { get; set; }
+	}
 
-		Vector2 _position;
-		public Vector2 Position
-		{
-			get => _position;
-			set => (LastPos, _position) = (_position, value);
-		}
-		public Vector2 LastPos { get; private set; }
-		internal readonly List<Component> components = new List<Component>();
+	public interface IGameObject : IHasPosition
+	{
+		string Name { get; }
+		internal List<IComponent<IGameObject>> Components { get; }
+		internal void Update();
+    }
 
-		public void ToLastPos()
-		{
-			Position = LastPos;
-		}
+    public class GameObject : IGameObject
+	{
+		readonly string name;
+		public string Name => name;
 
-		public bool GetComponent<T>(out T component) where T : Component
+		public Vector2 Position { get; set; }
+		public Vector2 Size { get; set; } = Vector2.One;
+		internal readonly List<IComponent<IGameObject>> components = new ();
+		List<IComponent<IGameObject>> IGameObject.Components => components;
+
+
+		public bool GetComponent<T>(out T? component) where T : class, IGameComponent, IUpdateable 
 		{
 			component = null;
 			for (int i = 0, length = components.Count; i < length; i++)
@@ -34,7 +43,7 @@ namespace MonoGame.Entity
 			return false;
 		}
 
-		public T GetComponent<T>() where T : Component
+		public T? GetComponent<T>() where T : Component<IGameObject>
 		{
 			for (int i = 0, length = components.Count; i < length; i++)
 				if (components[i] is T returnValue)
@@ -42,15 +51,17 @@ namespace MonoGame.Entity
 			return null;
 		}
 
-		public T AddComponent<T>() where T : Component, new()
+		public T AddComponent<T>() where T : IComponent<IGameObject>, new()
 		{
-			T newComponent = new T()
-			{
-				gameObject = this
-			};
+			T newComponent = new T();
 			components.Add(newComponent);
-			newComponent.InOnAssign(this);
+			newComponent.Initialize(this);
             return newComponent;
+		}
+
+		void IGameObject.Update()
+		{
+
 		}
 
 		public GameObject(string name)
@@ -59,24 +70,10 @@ namespace MonoGame.Entity
 			GameLoop.Main.gameObjects.Add(this);
 		}
 
-		public GameObject(string name, params Component[] components) : this(name)
+		public GameObject(string name, params Component<IGameObject>[] components) : this(name)
 		{
-			this.components = new List<Component>(components);
+			this.components = new (components);
 		}
-
-		public void Init()
-		{
-			for (int i = 0; i < components.Count; i++)
-				components[i].Init();
-		}
-
-		public void Update(GameTime gameTime)
-		{
-			for (int i = 0; i < components.Count; i++)
-			{
-				components[i].Update(gameTime);
-			}
-		}
-
 	}
 }
+#nullable disable
