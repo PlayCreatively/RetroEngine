@@ -2,15 +2,16 @@
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Entity;
 using System;
+using System.Collections.Generic;
 using tainicom.Aether.Physics2D.Collision;
 
 namespace MonoGame
 {
 	public static class Extensions
 	{
-
-		#region Draw Overrides
-		public static void DrawRay(this BasicEffect basicEffect, Vector2 start, Vector2 end)
+		
+        #region Draw Overrides
+        public static void DrawRay(this BasicEffect basicEffect, Vector2 start, Vector2 end)
             =>
 			basicEffect.DrawLines(Color.Red, start, start + end);
         public static void DrawRay(this BasicEffect basicEffect, Color color, Vector2 start, Vector2 end)
@@ -89,23 +90,16 @@ namespace MonoGame
 				gameObject.Components[i].Initialize(gameObject);
 		}
 
-		public static T AddComponent<T>(this IGameObject gameObject) where T : IComponent<IGameObject>, new()
+		public static T AddComponent<T>(this IGameObject gameObject) where T : IComponent, new()
 		{
-			T newComponent = new T();
-			gameObject.Components.Add(newComponent);
-			newComponent.Initialize(gameObject);
-			return newComponent;
-		}
-		public static T AddComponent<T>(this BasicObject gameObject) where T : IComponent<BasicObject>, new()
-		{
-			T newComponent = new T();
-			gameObject.Components.Add(newComponent);
+			T newComponent = new();
+            gameObject.Components.Add(newComponent);
 			newComponent.Initialize(gameObject);
 			return newComponent;
 		}
 
 #nullable enable
-		public static T? GetComponent<T, G>(this G gameObject) where T : Component<IGameObject> where G : IGameObject
+		public static T? GetComponent<T>(this IGameObject gameObject) where T : Component
 		{
 			for (int i = 0, length = gameObject.Components.Count; i < length; i++)
 				if (gameObject.Components[i] is T returnValue)
@@ -113,6 +107,18 @@ namespace MonoGame
 			return null;
 		}
 #nullable disable
+
+		public static void AddRequiredComponent<G, T>(this T requiree, out G get) where T : Component where G : Component, IRequire<T>, new()
+        {
+			get = requiree.gameObject.AddComponent<G>();
+			get.AssignRequired = requiree;
+		}
+
+		public static void DisposeAll<T>(this IList<T> disposables) where T : IDisposable
+        {
+			foreach (var disposable in disposables)
+				disposable.Dispose();
+		}
 
 	}
 }

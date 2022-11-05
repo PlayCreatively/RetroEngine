@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Entity;
+using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
 
@@ -35,10 +36,11 @@ namespace MonoGame
 		//Link to the past: 256 × 224 | 30 tiles
 		//Other             320 x 180 | 31.25 tiles
 		const int
-			MapWidth = 384,
-			MapHeight = 216;
+			MapWidth = 128 * camSize,
+			MapHeight = 72 * camSize;
 
-		const int camSize = 5;
+		const int camSize = 2;
+		const int defaultWindowSize = 5;
 
 		internal readonly List<IGameObject> gameObjects = new List<IGameObject>();
 		internal readonly List<Renderer> renderers = new List<Renderer>();
@@ -76,11 +78,10 @@ namespace MonoGame
 			};
 			Debug.BasicEffect = BasicEffect;
 
-
 			Window.ClientSizeChanged += (e, x) => ResizeCanvas();
 
-			_graphics.PreferredBackBufferWidth = MapWidth * 4;
-			_graphics.PreferredBackBufferHeight = MapHeight * 4;
+			_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
+			_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
 			_graphics.ApplyChanges();
 			Window.AllowUserResizing = true;
 			ResizeCanvas();
@@ -124,20 +125,21 @@ namespace MonoGame
 			base.Update(gameTime);
 		}
 
-		void SetFullscreen(bool fullscreen)
+		public void SetFullscreen(bool fullscreen)
 		{
 			Window.BeginScreenDeviceChange(fullscreen);
 			_graphics.HardwareModeSwitch = false;
 			_graphics.IsFullScreen = fullscreen;
-			if (fullscreen)
+            if (fullscreen)
 			{
 				_graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
 				_graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
-			}
-			else
+                
+            }
+            else
 			{
-				_graphics.PreferredBackBufferWidth = MapWidth * 3;
-				_graphics.PreferredBackBufferHeight = MapHeight * 3;
+				_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
+				_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
 			}
 
 			_graphics.ApplyChanges();
@@ -172,13 +174,17 @@ namespace MonoGame
 
 			base.Draw(gameTime);
 
-			_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(-new Vector3(Camera.position.PixelUnits(), 0f) + new Vector3(MapWidth, MapHeight, 0) * .5f));
+			_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(-Camera.position.PixelUnits() + new Vector2(MapWidth, MapHeight) * .5f, 0f)));
 			SpriteEffects spriteEffect;
 
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
 			{
-				var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel - renderer.texture2D.Bounds.Center.ToVector2();
+				Vector2 bounds = renderer.texture2D.Bounds.Center.ToVector2();
+
+				//TODO: this flip offset might be a bad idea
+                var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
+
 				//pos.Y = MathF.Round(pos.Y);
 				//pos.X = MathF.Round(pos.X);
 
@@ -188,12 +194,19 @@ namespace MonoGame
 				if (renderer.flipY)
 					spriteEffect |= SpriteEffects.FlipVertically;
 
-				_spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, Vector2.Zero, renderer.Scale, spriteEffect, .5f);
+                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, bounds, renderer.Scale, spriteEffect, .5f);
 			}
-			_spriteBatch.End();
+			while (Debug.spriteDrawCommands[0].TryPop(out var draw))
+                draw(_spriteBatch);
+            _spriteBatch.End();
 
-			//Draw Lines
-			while (Debug.drawCommands.TryPop(out var draw))
+            _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
+            while (Debug.spriteDrawCommands[1].TryPop(out var draw))
+                draw(_spriteBatch);
+            _spriteBatch.End();
+
+            //Draw Lines
+            while (Debug.drawCommands.TryPop(out var draw))
 				draw();
 
 			//set rendering back to the back buffer

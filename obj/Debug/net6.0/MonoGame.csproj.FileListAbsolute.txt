@@ -1,5 +1,6 @@
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\bin\Debug\net6.0\MonoGame.deps.json
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\bin\Debug\net6.0\MonoGame.dll
+C:\Users\lexi-\source\repos\8BitGame\MonoGame\bin\Debug\net6.0\MonoGame.pdb
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.csproj.AssemblyReference.cache
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.GeneratedMSBuildEditorConfig.editorconfig
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.AssemblyInfoInputs.cache
@@ -7,4 +8,5 @@ C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.Assembly
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.csproj.CoreCompileInputs.cache
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.dll
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\refint\MonoGame.dll
+C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\MonoGame.pdb
 C:\Users\lexi-\source\repos\8BitGame\MonoGame\obj\Debug\net6.0\ref\MonoGame.dll

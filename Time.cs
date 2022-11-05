@@ -7,6 +7,6 @@ namespace MonoGame
 	{
 		public static GameTime gameTime { get; internal set; }
 		public static float deltaTime { get; internal set; }
-		public static float timeElapsed => (float)gameTime.TotalGameTime.TotalSeconds;
+		public static float Elapsed => (float)gameTime.TotalGameTime.TotalSeconds;
 	}
 }

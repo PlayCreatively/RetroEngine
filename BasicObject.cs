@@ -7,8 +7,6 @@ using System.Threading.Tasks;
 
 namespace MonoGame.Entity
 {
-
-
     /// <summary>
     /// Visual physics game object
     /// </summary>

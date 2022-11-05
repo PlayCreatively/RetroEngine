@@ -1,52 +1,45 @@
 ﻿using Microsoft.Xna.Framework;
+using System;
 
 namespace MonoGame.Entity
 {
-	public interface IComponent: IComponent<IGameObject>
-	{
-	}
-	public interface IComponent<T> where T : IGameObject
-	{
-        T GameObject { get; }
-        internal void Initialize(T gameObject);
+	public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosition
+    {
+        IGameObject GameObject { get; }
+        internal void Initialize(IGameObject gameObject);
     }
 
 	//public abstract class Component : Component<IGameObject>, IComponent<IGameObject>{ }
 
-	public abstract class Component<T> : GameComponent, IComponent<T> where T : IGameObject
+	public abstract class Component : GameComponent, IComponent
     {
-		internal T gameObject;
-		public T GameObject => gameObject;
+		internal IGameObject gameObject;
+		public IGameObject GameObject => gameObject;
 		public Vector2 Position
 		{
 			get => gameObject.Position;
 			set => gameObject.Position = value;
 		}
+		//protected virtual void OnAssign(in GameObject gameObject) { }
 
-		public G AddComponent<G>(G component) where G : IComponent<IGameObject>, new()
-		{
-            G newComponent = new G();
-            gameObject.Components.Add(newComponent);
-            newComponent.Initialize(gameObject);
-            return newComponent;
-        }
-		public G GetComponent<G>() where G : Component<IGameObject> => gameObject.GetComponent<G,T>();
-
-		protected virtual void OnAssign(in GameObject gameObject) { }
-
-		public void Initialize(T gameObject)
+		public void Initialize(IGameObject gameObject)
 		{
 			this.gameObject = gameObject;
 			Game.Components.Add(this);
 			Start();
 		}
 
-		~Component()
+		
+
+		protected override void Dispose(bool disposing)
 		{
 			Game.Components.Remove(this);
 		}
+
 		protected virtual void Start() { }
 
+#pragma warning disable CS8618
 		public Component() : base(GameLoop.Main) { }
+#pragma warning restore CS8618 
 	}
 }
