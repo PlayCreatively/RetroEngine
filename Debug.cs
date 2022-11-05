@@ -9,7 +9,11 @@ namespace MonoGame
 {
 	public static class Debug
 	{
-		internal static BasicEffect BasicEffect;
+		internal static BasicEffect BasicEffect = new BasicEffect(GameLoop.Main.GraphicsDevice)
+        {
+            VertexColorEnabled = true,
+            World = Matrix.CreateScale(Units.viewport2Pixel.X, Units.viewport2Pixel.Y, 1),
+        };
 		internal static Stack<Action> drawCommands = new();
 		internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
 

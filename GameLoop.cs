@@ -5,6 +5,7 @@ using MonoGame.Entity;
 using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace MonoGame
 {
@@ -14,7 +15,6 @@ namespace MonoGame
 		private SpriteBatch _spriteBatch;
 		private SpriteBatch _canvasBatch;
 		RenderTarget2D target;
-		public BasicEffect BasicEffect;
 
 		public static GameLoop Main { get; private set; }
 
@@ -41,25 +41,27 @@ namespace MonoGame
 
 		const int camSize = 2;
 		const int defaultWindowSize = 5;
+		readonly Color backgroundColor;
 
 		internal readonly List<IGameObject> gameObjects = new List<IGameObject>();
 		internal readonly List<Renderer> renderers = new List<Renderer>();
 
 		public Action OnStart;
 
-
-		public GameLoop(Action onStart)
+		public GameLoop(Action onStart, Color? backgroundColor = null)
 		{
 			this.OnStart = onStart;
 			Main = this;
 			_graphics = new GraphicsDeviceManager(this);
 			Window.AllowUserResizing = true;
+			IsMouseVisible = true;
 
 			Content.RootDirectory = "Content";
-			IsMouseVisible = true;
 
 			Units.resolution = new Point(MapWidth, MapHeight);
 			Units.PixelsPerUnit = 8;
+
+			this.backgroundColor = backgroundColor ?? Color.Black;
 		}
 
 		protected override void Initialize()
@@ -71,12 +73,6 @@ namespace MonoGame
 				gameObject.Initialize();
 			}
 
-			BasicEffect = new BasicEffect(GraphicsDevice)
-			{
-				VertexColorEnabled = true,
-				World = Matrix.CreateScale(Units.viewport2Unit.X, -Units.viewport2Unit.Y, 1),
-			};
-			Debug.BasicEffect = BasicEffect;
 
 			Window.ClientSizeChanged += (e, x) => ResizeCanvas();
 
@@ -98,14 +94,13 @@ namespace MonoGame
 		protected override void LoadContent()
 		{
 			// TODO: use this.Content to load your game content here
-
 			OnStart?.Invoke();
 
 		}
 
 		bool fullscreenInput;
-		bool GetFullscreenInput => Keyboard.GetState().IsKeyDown(Keys.Enter) || Keyboard.GetState().IsKeyDown(Keys.F);
-		bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
+		static bool GetFullscreenInput => Keyboard.GetState().IsKeyDown(Keys.Enter) || Keyboard.GetState().IsKeyDown(Keys.F);
+		static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
 		protected override void Update(GameTime gameTime)
 		{
 			Time.gameTime = gameTime;
@@ -132,8 +127,10 @@ namespace MonoGame
 			_graphics.IsFullScreen = fullscreen;
             if (fullscreen)
 			{
-				_graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
-				_graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+				DisplayMode curDisplayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+
+                _graphics.PreferredBackBufferWidth = curDisplayMode.Width;
+				_graphics.PreferredBackBufferHeight = curDisplayMode.Height;
                 
             }
             else
@@ -170,7 +167,9 @@ namespace MonoGame
 		protected override void Draw(GameTime gameTime)
 		{
 			GraphicsDevice.SetRenderTarget(target);
-			GraphicsDevice.Clear(Color.Black);
+			GraphicsDevice.Clear(backgroundColor);
+			//GraphicsDevice.PresentationParameters.BackBufferHeight = 1;
+			
 
 			base.Draw(gameTime);
 
@@ -196,6 +195,8 @@ namespace MonoGame
 
                 _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, bounds, renderer.Scale, spriteEffect, .5f);
 			}
+#if DEBUG
+
 			while (Debug.spriteDrawCommands[0].TryPop(out var draw))
                 draw(_spriteBatch);
             _spriteBatch.End();
@@ -205,9 +206,13 @@ namespace MonoGame
                 draw(_spriteBatch);
             _spriteBatch.End();
 
-            //Draw Lines
-            while (Debug.drawCommands.TryPop(out var draw))
+			//Draw Lines
+			while (Debug.drawCommands.TryPop(out var draw))
 				draw();
+
+#else
+            _spriteBatch.End();
+#endif
 
 			//set rendering back to the back buffer
 			GraphicsDevice.SetRenderTarget(null);

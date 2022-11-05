@@ -12,7 +12,7 @@ namespace MonoGame
 		}
 
 
-		public static World World { get; private set; } = new World(Vector2.UnitY * 10f);
+		public static World World { get; private set; } = new World(-Vector2.UnitY * 10f);
 
 	}
 }
