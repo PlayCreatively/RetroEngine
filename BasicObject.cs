@@ -1,23 +1,15 @@
-﻿using MonoGame.Entity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace MonoGame.Entity
+﻿namespace MonoGame.Entity
 {
-    /// <summary>
-    /// Visual physics game object
-    /// </summary>
-    public class BasicObject : PhysicsGameObject
+	/// <summary>
+	/// Visual physics game object
+	/// </summary>
+	public class BasicObject : PhysicsGameObject
 	{
 		public Renderer Renderer { get; protected set; }
 
 		public BasicObject(string fileName) : base(fileName)
         {
-			Renderer = this.AddComponent<Renderer>();
-			SetTexture(fileName);
+			Renderer = this.AddComponent<Renderer>(fileName);
 		}
 
 		public void SetTexture(string fileName)

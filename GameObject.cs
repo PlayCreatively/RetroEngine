@@ -23,12 +23,15 @@ namespace MonoGame.Entity
 		public Vector2 Position { get; set; }
 	}
 
-	public interface IGameObject : IHasPosition
+    public interface IGameObject : IHasPosition
 	{
 		string Name { get; }
-		internal List<IComponent> Components { get; }
-		internal void Update();
+		IReadOnlyList<IComponent> Components { get; }
+        internal List<IComponent> ComponentsIn { get; }
+        internal void Update();
+
     }
+
 
     public class GameObject : IGameObject
 	{
@@ -37,19 +40,20 @@ namespace MonoGame.Entity
 
 		public Vector2 Position { get; set; }
 		public Vector2 Size { get; set; } = Vector2.One;
-		internal readonly List<IComponent> components = new ();
-		List<IComponent> IGameObject.Components => components;
 
+		readonly List<IComponent> components = new ();
+		public IReadOnlyList<IComponent> Components => components;
+		List<IComponent> IGameObject.ComponentsIn => components;
 
 		public bool GetComponent<T>(out T? component) where T : class, IGameComponent, IUpdateable 
 		{
-			component = null;
 			for (int i = 0, length = components.Count; i < length; i++)
 				if (components[i] is T returnValue)
                 {
 					component = returnValue;
 					return true;
                 }
+			component = null;
 			return false;
 		}
 
@@ -59,14 +63,6 @@ namespace MonoGame.Entity
 				if (components[i] is T returnValue)
 					return returnValue;
 			return null;
-		}
-
-		public T AddComponent<T>() where T : IComponent, new()
-		{
-			T newComponent = new T();
-			components.Add(newComponent);
-			newComponent.Initialize(this);
-            return newComponent;
 		}
 
 		void IGameObject.Update()

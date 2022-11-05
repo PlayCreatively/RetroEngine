@@ -1,9 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
-using System.Formats.Asn1;
-using System.Linq;
-using tainicom.Aether.Physics2D.Collision.Shapes;
 using tainicom.Aether.Physics2D.Dynamics;
 using tainicom.Aether.Physics2D.Dynamics.Contacts;
 
@@ -27,7 +24,8 @@ namespace MonoGame.Entity
 		public bool IsTouching => touching.Count > 0;
 
 		readonly List<IComponent> components = new ();
-        public List<IComponent> Components => components;
+        List<IComponent> IGameObject.ComponentsIn => components;
+        public IReadOnlyList<IComponent> Components => components;
 
 
 		public PhysicsGameObject(string name) : this(name, Vector2.Zero) { }

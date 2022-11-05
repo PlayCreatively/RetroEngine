@@ -22,9 +22,10 @@ namespace MonoGame.Entity
 		}
 		//protected virtual void OnAssign(in GameObject gameObject) { }
 
-		public void Initialize(IGameObject gameObject)
+		void IComponent.Initialize(IGameObject gameObject)
 		{
 			this.gameObject = gameObject;
+			gameObject.ComponentsIn.Add(this);
 			Game.Components.Add(this);
 			Start();
 		}

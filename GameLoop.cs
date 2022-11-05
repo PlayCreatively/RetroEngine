@@ -2,14 +2,12 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Entity;
-using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 
 namespace MonoGame
 {
-	public class GameLoop : Game
+    public class GameLoop : Game
 	{
 		readonly GraphicsDeviceManager _graphics;
 		private SpriteBatch _spriteBatch;
@@ -43,8 +41,8 @@ namespace MonoGame
 		const int defaultWindowSize = 5;
 		readonly Color backgroundColor;
 
-		internal readonly List<IGameObject> gameObjects = new List<IGameObject>();
-		internal readonly List<Renderer> renderers = new List<Renderer>();
+		internal readonly List<IGameObject> gameObjects = new ();
+		internal readonly List<Renderer> renderers = new ();
 
 		public Action OnStart;
 
@@ -67,11 +65,11 @@ namespace MonoGame
 		protected override void Initialize()
 		{
 
-			//Initialize all gameObjects
-			foreach (var gameObject in gameObjects)
-			{
-				gameObject.Initialize();
-			}
+			////Initialize all gameObjects
+			//foreach (var gameObject in gameObjects)
+			//{
+			//	gameObject.Initialize();
+			//}
 
 
 			Window.ClientSizeChanged += (e, x) => ResizeCanvas();

@@ -1,8 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonoGame.Entity
 {
@@ -18,8 +17,20 @@ namespace MonoGame.Entity
 		foreground = 100,
 	}
 
-	public sealed class Renderer : Component, IHasExtents
+	public static partial class ComponentHelper
 	{
+		public static T AddComponent<T>(this IGameObject gameObject, string textureName) where T: Renderer
+		{
+			Renderer rend = new (textureName);
+
+			((IComponent)rend).Initialize(gameObject);
+			return (T)rend;
+		}
+	}
+
+	public class Renderer : Component, IHasExtents
+	{
+		
 		public string textureName;
 		public Texture2D texture2D;
 		public bool flipX, flipY;
@@ -28,14 +39,21 @@ namespace MonoGame.Entity
 		public Vector2 Extents { get; private set; }
 		public Vector2 Scale { get; set; } = Vector2.One;
 
-		public void SetTexture(string fileName)
+		public Renderer(string textureName)
 		{
+			SetTexture(textureName);
+
+            if (Enabled)
+                GameLoop.Main.renderers.Add(this);
+        }
+
+        [MemberNotNull(nameof(textureName), nameof(texture2D))]
+        public void SetTexture(string fileName)
+		{
+
 			textureName = fileName;
 			texture2D = GameLoop.Main.Content.Load<Texture2D>("sprites\\"+fileName);
 			Extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
-
-			if(Enabled)
-				GameLoop.Main.renderers.Add(this);
 		}
 
 		protected override void Dispose(bool disposing)

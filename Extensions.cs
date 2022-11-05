@@ -84,29 +84,31 @@ namespace MonoGame
 			=> hasExtends.Position - new Vector2(0f, hasExtends.Extents.Y);
 		public static Vector2 Bottom<T>(this T hasExtends) where T : IHasExtents, IHasPosition
 			=> hasExtends.Position + new Vector2(0f, hasExtends.Extents.Y);
-		public static void Initialize<T>(this T gameObject) where T : IGameObject
-		{
-			for (int i = 0, length = gameObject.Components.Count; i < length; i++)
-				gameObject.Components[i].Initialize(gameObject);
-		}
+		//public static void Initialize<T>(this T gameObject) where T : IGameObjectIn
+		//{
+		//	for (int i = 0, length = gameObject.Components.Count; i < length; i++)
+		//		gameObject.Components[i].Initialize(gameObject);
+		//}
 
 		public static T AddComponent<T>(this IGameObject gameObject) where T : IComponent, new()
 		{
 			T newComponent = new();
-            gameObject.Components.Add(newComponent);
 			newComponent.Initialize(gameObject);
 			return newComponent;
 		}
 
-#nullable enable
-		public static T? GetComponent<T>(this IGameObject gameObject) where T : Component
+        static internal void AddComponent<T>(this IGameObject gameObject, T component) where T : IComponent
+        {
+			component.Initialize(gameObject);
+        }
+
+        public static T? GetComponent<T>(this IGameObject gameObject) where T : Component
 		{
 			for (int i = 0, length = gameObject.Components.Count; i < length; i++)
 				if (gameObject.Components[i] is T returnValue)
 					return returnValue;
 			return null;
 		}
-#nullable disable
 
 		public static void AddRequiredComponent<G, T>(this T requiree, out G get) where T : Component where G : Component, IRequire<T>, new()
         {
