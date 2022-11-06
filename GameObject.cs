@@ -1,6 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
 using System.Collections.Generic;
-#nullable enable
 
 namespace MonoGame.Entity
 {
@@ -45,26 +44,6 @@ namespace MonoGame.Entity
 		public IReadOnlyList<IComponent> Components => components;
 		List<IComponent> IGameObject.ComponentsIn => components;
 
-		public bool GetComponent<T>(out T? component) where T : class, IGameComponent, IUpdateable 
-		{
-			for (int i = 0, length = components.Count; i < length; i++)
-				if (components[i] is T returnValue)
-                {
-					component = returnValue;
-					return true;
-                }
-			component = null;
-			return false;
-		}
-
-		public T? GetComponent<T>() where T : class, IComponent
-        {
-			for (int i = 0, length = components.Count; i < length; i++)
-				if (components[i] is T returnValue)
-					return returnValue;
-			return null;
-		}
-
 		void IGameObject.Update()
 		{
 
@@ -82,4 +61,3 @@ namespace MonoGame.Entity
 		}
 	}
 }
-#nullable disable

@@ -20,7 +20,6 @@ namespace MonoGame.Entity
 			get => gameObject.Position;
 			set => gameObject.Position = value;
 		}
-		//protected virtual void OnAssign(in GameObject gameObject) { }
 
 		void IComponent.Initialize(IGameObject gameObject)
 		{
@@ -30,17 +29,14 @@ namespace MonoGame.Entity
 			Start();
 		}
 
-		
+		protected virtual void Start() { }
 
 		protected override void Dispose(bool disposing)
 		{
 			Game.Components.Remove(this);
 		}
 
-		protected virtual void Start() { }
 
-#pragma warning disable CS8618
 		public Component() : base(GameLoop.Main) { }
-#pragma warning restore CS8618 
 	}
 }
