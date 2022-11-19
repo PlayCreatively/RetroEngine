@@ -219,8 +219,6 @@ namespace MonoGame
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
 			{
-				Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
-
 				//TODO: this flip offset might be a bad idea
                 var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
 
@@ -232,7 +230,7 @@ namespace MonoGame
 					spriteEffect |= SpriteEffects.FlipHorizontally;
 				if (!renderer.flipY)
 					spriteEffect |= SpriteEffects.FlipVertically;
-                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
+                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, Vector2.Zero, renderer.Scale, spriteEffect, .5f);
 			}
 
 
@@ -244,7 +242,15 @@ namespace MonoGame
             foreach (var item in CollisionTargetComponent.CollisionComponent.CollisionActors.Values)
             {
 				if (item.Target.Shape is RectangleF rectangle)
-					_spriteBatch.DrawRectangle(rectangle, Color.Orange);
+				{
+					var rectangleInPixelSpace = new RectangleF(
+						rectangle.X * Units.Unit2Pixel,
+                        rectangle.Y * Units.Unit2Pixel,
+                        rectangle.Size.Width * Units.Unit2Pixel,
+                        rectangle.Size.Height * Units.Unit2Pixel
+					);
+					_spriteBatch.DrawRectangle(rectangleInPixelSpace, Color.Orange);
+				} 
             }
 
             //draw camera cursor
