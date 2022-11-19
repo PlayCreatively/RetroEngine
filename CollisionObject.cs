@@ -18,15 +18,12 @@ namespace MonoGame
 
         public override void Update(GameTime gameTime)
         {
-            //Console.WriteLine(GameObject.Name + " " + Shape.Position);
             Shape.Position = GameObject.Position;
         }
 
         protected override void Start()
         {
             CollisionComponent.Insert(this);
-
-            Console.WriteLine(Enabled);
         }
 
         protected override void OnEnabledChanged(object sender, EventArgs args)

@@ -175,7 +175,13 @@ namespace MonoGame
 
 			base.Draw(gameTime);
 
-			_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(-Camera.position.PixelUnits() + new Vector2(MapWidth, MapHeight) * .5f, 0f)));
+			var camPos = Camera.position.PixelUnits();
+			camPos.Y = -camPos.Y;
+
+            var translationMatrix = Matrix.CreateTranslation(new Vector3(-camPos + new Vector2(MapWidth, MapHeight) * .5f, 0f));
+			var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
+				
+            _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
 			SpriteEffects spriteEffect;
 
 #if DEBUG
@@ -205,7 +211,7 @@ namespace MonoGame
 
 				Color lineColor = backgroundColor * 1.2f; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
 
-				_spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * Units.PixelsPerUnit - halfHeight), MapWidth, 90f * (MathF.PI / 180f), lineColor);
+				_spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * Units.PixelsPerUnit - halfHeight), MapHeight, 90f * (MathF.PI / 180f), lineColor);
 			}
 #endif
 
@@ -213,7 +219,7 @@ namespace MonoGame
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
 			{
-				Vector2 bounds = renderer.texture2D.Bounds.Center.ToVector2();
+				Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
 
 				//TODO: this flip offset might be a bad idea
                 var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
@@ -224,9 +230,9 @@ namespace MonoGame
 				spriteEffect = 0;
 				if (renderer.flipX)
 					spriteEffect |= SpriteEffects.FlipHorizontally;
-				if (renderer.flipY)
+				if (!renderer.flipY)
 					spriteEffect |= SpriteEffects.FlipVertically;
-                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, bounds, renderer.Scale, spriteEffect, .5f);
+                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
 			}
 
 
@@ -237,7 +243,6 @@ namespace MonoGame
 			//Draw colliders
             foreach (var item in CollisionTargetComponent.CollisionComponent.CollisionActors.Values)
             {
-				Console.WriteLine("collider draw");
 				if (item.Target.Shape is RectangleF rectangle)
 					_spriteBatch.DrawRectangle(rectangle, Color.Orange);
             }
