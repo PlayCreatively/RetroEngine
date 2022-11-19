@@ -244,7 +244,20 @@ namespace MonoGame
             foreach (var item in CollisionTargetComponent.CollisionComponent.CollisionActors.Values)
             {
 				if (item.Target.Shape is RectangleF rectangle)
-					_spriteBatch.DrawRectangle(rectangle, Color.Orange);
+				{
+					var rectangleInPixelSpace = new RectangleF(
+						rectangle.X * Units.Unit2Pixel,
+                        rectangle.Y * Units.Unit2Pixel,
+                        rectangle.Width * Units.Unit2Pixel,
+                        rectangle.Height * Units.Unit2Pixel
+					);
+					_spriteBatch.DrawRectangle(rectangleInPixelSpace, Color.Orange);
+				}
+				else if (item.Target.Shape is CircleF circle)
+				{
+					var circleInPixelSpace = new CircleF((Vector2)circle.Center * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
+					_spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 8f), Color.Orange);
+				} 
             }
 
             //draw camera cursor
