@@ -19,7 +19,7 @@ namespace MonoGame.Entity
 
 	public static partial class ComponentHelper
 	{
-		public static T AddComponent<T>(this IGameObject gameObject, string textureName) where T: Renderer
+		public static T AddComponent<T>(this IGameObject gameObject, string textureName) where T: Renderer, IComponent
 		{
 			Renderer rend = new (textureName);
 
@@ -35,6 +35,9 @@ namespace MonoGame.Entity
 		public Texture2D texture2D;
 		public bool flipX, flipY;
 		public Color color = Color.White;
+		/// <summary>
+		/// Is not implemented properly!
+		/// </summary>
 		public Vector2 offset = Vector2.Zero;
 		public Vector2 Extents { get; private set; }
 		public Vector2 Scale { get; set; } = Vector2.One;

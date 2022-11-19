@@ -36,7 +36,6 @@ namespace MonoGame.Entity
 			BodyType = BodyType.Dynamic;
 			Position = position;
 			Physics.World.AddAsync(this);
-			GameLoop.Main.gameObjects.Add(this);
 
 			OnCollision += OnCollisionListener;
 			OnSeparation += OnSeparationListener;

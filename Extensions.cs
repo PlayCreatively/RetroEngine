@@ -109,13 +109,13 @@ namespace MonoGame
             return false;
         }
 
-        public static void AddRequiredComponent<G, T>(this T requiree, out G get) where T : Component where G : Component, IRequire<T>, new()
+        public static void AddRequiredComponent<G, T>(this T requiree, out G required) where G : IComponent, new() where T : IComponent, IRequire<G>
         {
-			get = requiree.gameObject.AddComponent<G>();
-			get.AssignRequired = requiree;
+			required = requiree.GameObject.AddComponent<G>();
+			requiree.AssignRequired = required;
 		}
 
-		public static void DisposeAll<T>(this IList<T> disposables) where T : IDisposable
+        public static void DisposeAll<T>(this IList<T> disposables) where T : IDisposable
         {
 			foreach (var disposable in disposables)
 				disposable.Dispose();

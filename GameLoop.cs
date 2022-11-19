@@ -2,8 +2,11 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using MonoGame.Entity;
+using MonoGame.Extended;
+using MonoGame.Extended.Sprites;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonoGame
 {
@@ -33,21 +36,24 @@ namespace MonoGame
 
 		//Link to the past: 256 × 224 | 30 tiles
 		//Other             320 x 180 | 31.25 tiles
-		const int
-			MapWidth = 128 * camSize,
-			MapHeight = 72 * camSize;
+		//63 / 72
+		//4:3.5
+		public const int
+			MapWidth = 320-16*5,
+			MapHeight = 180;
 
-		const int camSize = 2;
-		const int defaultWindowSize = 5;
+		//const int camSize = 1;
+		const int defaultWindowSize = 4;
 		readonly Color backgroundColor;
 
-		internal readonly List<IGameObject> gameObjects = new ();
 		internal readonly List<Renderer> renderers = new ();
+
 
 		public Action OnStart;
 
-		public GameLoop(Action onStart, Color? backgroundColor = null)
+		public GameLoop(Action onStart, Color? backgroundColor = null): base()
 		{
+			
 			this.OnStart = onStart;
 			Main = this;
 			_graphics = new GraphicsDeviceManager(this);
@@ -80,10 +86,7 @@ namespace MonoGame
 			Window.AllowUserResizing = true;
 			ResizeCanvas();
 
-			_spriteBatch = new SpriteBatch(GraphicsDevice);
-            _canvasBatch = new SpriteBatch(GraphicsDevice);
-			target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
-
+			
 			base.Initialize();
 		}
 
@@ -91,8 +94,13 @@ namespace MonoGame
 
 		protected override void LoadContent()
 		{
-			// TODO: use this.Content to load your game content here
-			OnStart?.Invoke();
+            _spriteBatch = new SpriteBatch(GraphicsDevice);
+            _canvasBatch = new SpriteBatch(GraphicsDevice);
+            target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
+			CollisionTargetComponent.CollisionComponent.Initialize();
+
+            // TODO: use this.Content to load your game content here
+            OnStart?.Invoke();
 
 		}
 
@@ -104,16 +112,12 @@ namespace MonoGame
 			Time.gameTime = gameTime;
 			Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 			Physics.World.Step(gameTime.ElapsedGameTime);
+			CollisionTargetComponent.CollisionComponent.Update(gameTime);
 
 			if (GetExitInput)
 				Exit();
 			if (fullscreenInput == false & (fullscreenInput = GetFullscreenInput))
 				SetFullscreen(!_graphics.IsFullScreen);
-
-			for (int i = 0, length = gameObjects.Count; i < length; i++)
-			{
-				gameObjects[i].Update();
-			}
 
 			base.Update(gameTime);
 		}
@@ -174,6 +178,38 @@ namespace MonoGame
 			_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(-Camera.position.PixelUnits() + new Vector2(MapWidth, MapHeight) * .5f, 0f)));
 			SpriteEffects spriteEffect;
 
+#if DEBUG
+            ///Draw Grid///
+			///Draws grid in world space
+            int halfWidth = MapWidth / 2;
+            int halfHeight = MapHeight / 2;
+
+
+			for (int i = 0; i < MapHeight / Units.PixelsPerUnit + 1; i++)
+			{
+				int yPos = 
+					(int)(Camera.position.Y) * Units.PixelsPerUnit + 
+					-halfHeight +
+					i * Units.PixelsPerUnit;
+
+				Color lineColor = backgroundColor * 1.2f; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
+
+				_spriteBatch.DrawLine(new Vector2(Camera.position.X * Units.PixelsPerUnit - halfWidth, yPos), MapWidth, 0f, lineColor);
+			}
+			for (int i = 0; i < MapWidth / Units.PixelsPerUnit + 1; i++)
+			{
+				int xPos = 
+					(int)(Camera.position.X) * Units.PixelsPerUnit + 
+					-halfWidth +
+					i * Units.PixelsPerUnit;
+
+				Color lineColor = backgroundColor * 1.2f; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
+
+				_spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * Units.PixelsPerUnit - halfHeight), MapWidth, 90f * (MathF.PI / 180f), lineColor);
+			}
+#endif
+
+
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
 			{
@@ -190,13 +226,32 @@ namespace MonoGame
 					spriteEffect |= SpriteEffects.FlipHorizontally;
 				if (renderer.flipY)
 					spriteEffect |= SpriteEffects.FlipVertically;
-
                 _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, bounds, renderer.Scale, spriteEffect, .5f);
 			}
-#if DEBUG
+
+
+
+#if !DEBUG
+            _spriteBatch.End();
+#else
+			//Draw colliders
+            foreach (var item in CollisionTargetComponent.CollisionComponent.CollisionActors.Values)
+            {
+				Console.WriteLine("collider draw");
+				if (item.Target.Shape is RectangleF rectangle)
+					_spriteBatch.DrawRectangle(rectangle, Color.Orange);
+            }
+
+            //draw camera cursor
+            _spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Size2(2, 2)), new Color(Color.Red * .7f, 1f));
+
+            //Draw Lines
+            while (Debug.drawCommands.TryPop(out var draw))
+				draw(_spriteBatch);
 
 			while (Debug.spriteDrawCommands[0].TryPop(out var draw))
                 draw(_spriteBatch);
+
             _spriteBatch.End();
 
             _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
@@ -204,13 +259,8 @@ namespace MonoGame
                 draw(_spriteBatch);
             _spriteBatch.End();
 
-			//Draw Lines
-			while (Debug.drawCommands.TryPop(out var draw))
-				draw();
-
-#else
-            _spriteBatch.End();
 #endif
+
 
 			//set rendering back to the back buffer
 			GraphicsDevice.SetRenderTarget(null);

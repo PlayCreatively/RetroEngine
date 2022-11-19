@@ -1,12 +1,20 @@
 ﻿using Microsoft.Xna.Framework;
+using MonoGame.Extended;
+using System;
 using System.Collections.Generic;
 
 namespace MonoGame.Entity
 {
-	public interface IRequire<T> : IRequire where T : Component
+	public interface IRequire<T> : IRequire where T : IComponent
 	{
 		T AssignRequired { set; }
 	}
+
+    public interface IRequire<T, G> : IRequire where T : IComponent
+    {
+		void AssignRequired((T, G) required);
+    }
+
     public interface IRequire : IComponent
 	{
 
@@ -17,15 +25,15 @@ namespace MonoGame.Entity
 	{
 		void Initialize();
 	}
-	public interface IHasPosition
-	{
-		public Vector2 Position { get; set; }
-	}
+	public interface IHasPosition: IMovable { }
 
-    public interface IGameObject : IHasPosition
+    public interface IGameObject : IHasPosition, IDisposable
 	{
 		string Name { get; }
 		IReadOnlyList<IComponent> Components { get; }
+		/// <summary>
+		/// Internal list of components
+		/// </summary>
         internal List<IComponent> ComponentsIn { get; }
         internal void Update();
 
@@ -49,10 +57,17 @@ namespace MonoGame.Entity
 
 		}
 
-		public GameObject(string name)
+        public override string ToString() => name;
+
+        public virtual void Dispose()
+        {
+			
+			GC.SuppressFinalize(this);
+        }
+
+        public GameObject(string name)
 		{
 			this.name = name;
-			GameLoop.Main.gameObjects.Add(this);
 		}
 
 		public GameObject(string name, params IComponent[] components) : this(name)

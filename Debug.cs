@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 using MonoGame.Extended.BitmapFonts;
 using System;
 using System.Collections.Generic;
@@ -9,12 +10,11 @@ namespace MonoGame
 {
 	public static class Debug
 	{
-		internal static BasicEffect BasicEffect = new BasicEffect(GameLoop.Main.GraphicsDevice)
-        {
-            VertexColorEnabled = true,
-            World = Matrix.CreateScale(Units.viewport2Pixel.X, Units.viewport2Pixel.Y, 1),
-        };
-		internal static Stack<Action> drawCommands = new();
+		//internal static BasicEffect BasicEffect = new BasicEffect(GameLoop.Main.GraphicsDevice)
+  //      {
+  //          VertexColorEnabled = true,
+  //      };
+		internal static Stack<Action<SpriteBatch>> drawCommands = new();
 		internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
 
 		public enum DrawSpace { WorldSpace, CanvasSpace }
@@ -41,15 +41,11 @@ namespace MonoGame
         }
         public static void Ray(Vector2 position, Vector2 direction)
 		{
-			drawCommands.Push(() => BasicEffect.DrawRay(position, direction));
+			drawCommands.Push((sb) => sb.DrawLine(point: position * Units.PixelsPerUnit, length: direction.Length(), angle: (float)Math.Atan2(direction.Y, direction.X) * 180f / MathF.PI, Color.Red));
 		}
 		public static void Line(Vector2 start, Vector2 end)
 		{
-			drawCommands.Push(() => BasicEffect.DrawLines(start, end));
-		}
-		public static void Line(RayCastInput ray)
-		{
-			drawCommands.Push(() => BasicEffect.DrawLines(ray));
-		}
-	}
+            drawCommands.Push((sb) => sb.DrawLine(start * Units.PixelsPerUnit, end * Units.PixelsPerUnit, Color.Red));
+        }
+    }
 }

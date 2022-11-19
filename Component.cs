@@ -3,14 +3,11 @@ using System;
 
 namespace MonoGame.Entity
 {
-	public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosition
+    public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosition
     {
         IGameObject GameObject { get; }
         internal void Initialize(IGameObject gameObject);
     }
-
-	//public abstract class Component : Component<IGameObject>, IComponent<IGameObject>{ }
-
 	public abstract class Component : GameComponent, IComponent
     {
 		internal IGameObject gameObject;
