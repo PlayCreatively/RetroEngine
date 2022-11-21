@@ -185,43 +185,14 @@ namespace MonoGame
 			SpriteEffects spriteEffect;
 
 #if DEBUG
-            ///Draw Grid///
-			///Draws grid in world space
-            int halfWidth = MapWidth / 2;
-            int halfHeight = MapHeight / 2;
-
-
-			for (int i = 0; i < MapHeight / Units.PixelsPerUnit + 1; i++)
-			{
-				int yPos = 
-					(int)(Camera.position.Y) * Units.PixelsPerUnit + 
-					-halfHeight +
-					i * Units.PixelsPerUnit;
-
-				Color lineColor = backgroundColor * 1.2f; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
-
-				_spriteBatch.DrawLine(new Vector2(Camera.position.X * Units.PixelsPerUnit - halfWidth, yPos), MapWidth, 0f, lineColor);
-			}
-			for (int i = 0; i < MapWidth / Units.PixelsPerUnit + 1; i++)
-			{
-				int xPos = 
-					(int)(Camera.position.X) * Units.PixelsPerUnit + 
-					-halfWidth +
-					i * Units.PixelsPerUnit;
-
-				Color lineColor = backgroundColor * 1.2f; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
-
-				_spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * Units.PixelsPerUnit - halfHeight), MapHeight, 90f * (MathF.PI / 180f), lineColor);
-			}
+			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f);
 #endif
-
-
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
 			{
-				Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
+                Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
 
-				//TODO: this flip offset might be a bad idea
+                //TODO: this flip offset might be a bad idea
                 var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
 
 				//pos.Y = MathF.Round(pos.Y);
@@ -236,29 +207,12 @@ namespace MonoGame
 			}
 
 
-
 #if !DEBUG
             _spriteBatch.End();
 #else
+
 			//Draw colliders
-            foreach (var item in CollisionTargetComponent.CollisionComponent.CollisionActors.Values)
-            {
-				if (item.Target.Shape is RectangleF rectangle)
-				{
-					var rectangleInPixelSpace = new RectangleF(
-						rectangle.X * Units.Unit2Pixel,
-                        rectangle.Y * Units.Unit2Pixel,
-                        rectangle.Width * Units.Unit2Pixel,
-                        rectangle.Height * Units.Unit2Pixel
-					);
-					_spriteBatch.DrawRectangle(rectangleInPixelSpace, Color.Orange);
-				}
-				else if (item.Target.Shape is CircleF circle)
-				{
-					var circleInPixelSpace = new CircleF((Vector2)circle.Center * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
-					_spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 8f), Color.Orange);
-				} 
-            }
+			Debug.DrawColliders(_spriteBatch, CollisionTargetComponent.CollisionComponent.CollisionActors.Values);
 
             //draw camera cursor
             _spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Size2(2, 2)), new Color(Color.Red * .7f, 1f));
