@@ -20,10 +20,10 @@ namespace MonoGame
 			//setting the (hopefully) copied shape struct's position to be in object space
 			var newShapeA = collidable.Shape;
 			var newShapeB = other.Shape;
+
+			//TODO #01: find a better way to give shape with world position
 			newShapeA.Position = collidable.Position;
             newShapeB.Position = other.Position;
-
-			Debug.Line(newShapeA.Position, newShapeB.Position);
 
             return newShapeA.Intersects(newShapeB);
 		}

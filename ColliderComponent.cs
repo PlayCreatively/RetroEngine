@@ -41,6 +41,7 @@ namespace MonoGame
     public static class Collider
     {
         internal static List<ICollidable> Colliders = new(4);
+        internal static RectangleF? intersectingRectangle;
 
         internal static void CheckCollisions()
         {
@@ -61,7 +62,15 @@ namespace MonoGame
         static void GenerateCollisionData(ICollidable colA, ICollidable colB)
         {
             // Generate list of collision Infos
-            Vector2 penetrationVector = CalculatePenetrationVector(colA.Shape, colB.Shape);
+
+            IShapeF shapeA = colA.Shape;
+            IShapeF shapeB = colB.Shape;
+
+            //TODO #01: find a better way to give shape with world position
+            shapeA.Position = colA.Position;
+            shapeB.Position = colB.Position;
+
+            Vector2 penetrationVector = CalculatePenetrationVector(shapeA, shapeB);
 
             if (!colA.IsStatic)
             {
@@ -109,21 +118,25 @@ namespace MonoGame
 
         private static Vector2 PenetrationVector(RectangleF rect1, RectangleF rect2)
         {
-            var intersectingRectangle = RectangleF.Intersection(rect1, rect2);
+            var intersectingRect = RectangleF.Intersection(rect1, rect2);
+
+            //Draw intersecting rectangle
+            var interRectInPixelSpace = new RectangleF((Vector2)intersectingRect.Position * Units.PixelsPerUnit, intersectingRect.Size * Units.PixelsPerUnit);
+            Debug.Custom(sb => sb.DrawRectangle(interRectInPixelSpace, Color.Orange));
 
             Vector2 penetration;
-            if (intersectingRectangle.Width < intersectingRectangle.Height)
+            if (intersectingRect.Width < intersectingRect.Height)
             {
                 var d = rect1.Center.X < rect2.Center.X
-                    ? intersectingRectangle.Width
-                    : -intersectingRectangle.Width;
+                    ? intersectingRect.Width
+                    : -intersectingRect.Width;
                 penetration = new Vector2(d, 0);
             }
             else
             {
                 var d = rect1.Center.Y < rect2.Center.Y
-                    ? intersectingRectangle.Height
-                    : -intersectingRectangle.Height;
+                    ? intersectingRect.Height
+                    : -intersectingRect.Height;
                 penetration = new Vector2(0, d);
             }
 
@@ -213,8 +226,6 @@ namespace MonoGame
     public class ColliderComponent<T> : Component, ICollidable
         where T : struct, IShapeF
     {
-        
-
         Vector2 Offset
         {
             get => shape.Position; 
@@ -263,10 +274,10 @@ namespace MonoGame
             //if both objects are not static: displace each object by half the PenetrationVector.
             if (collisionInfo.Other is ICollidable collisionTarget 
                 && !collisionTarget.IsStatic)
-                gameObject.Position -= collisionInfo.PenetrationVector * .5f;
+                gameObject.Position += collisionInfo.PenetrationVector * .5f;
 
             else
-                gameObject.Position -= collisionInfo.PenetrationVector;
+                gameObject.Position += collisionInfo.PenetrationVector;
 
             foreach (var item in GameObject.Components.OfType<PhysicsComponent>())
             {
