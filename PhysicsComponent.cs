@@ -17,10 +17,11 @@ namespace MonoGame.Entity
         }
         public override void Update(GameTime gameTime)
         {
+            float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             //update velocity
-            velocity += Physics.Gravity * GravityScalar;
+            velocity += Physics.Gravity * GravityScalar * deltaTime;
 
-            GameObject.Position += velocity * (float)gameTime.ElapsedGameTime.TotalSeconds;
+            GameObject.Position += velocity * deltaTime;
         }
     }
 }
