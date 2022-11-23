@@ -48,28 +48,24 @@ namespace MonoGame
 		{
             drawCommands.Push((sb) => sb.DrawLine(start * Units.PixelsPerUnit, end * Units.PixelsPerUnit, Color.Red));
         }
+		public static void Custom(Action<SpriteBatch> drawCommand) => drawCommands.Push(drawCommand);
 
         /// <summary>
         /// Draws physics colliders
         /// </summary>
-        internal static void DrawColliders(in SpriteBatch spriteBatch, IEnumerable<QuadtreeData> entities)
+        internal static void DrawColliders(in SpriteBatch spriteBatch, IEnumerable<ICollidable> colliders)
         {
-            foreach (var item in entities)
+            foreach (var collider in colliders)
             {
-                if (item.Target.Shape is RectangleF rectangle)
+                if (collider.Shape is BoundingRectangle rectangle)
                 {
-                    var rectangleInPixelSpace = new RectangleF(
-                        rectangle.X * Units.Unit2Pixel,
-                        rectangle.Y * Units.Unit2Pixel,
-                        rectangle.Width * Units.Unit2Pixel,
-                        rectangle.Height * Units.Unit2Pixel
-                    );
+                    var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
                     spriteBatch.DrawRectangle(rectangleInPixelSpace, Color.Orange);
                 }
-                else if (item.Target.Shape is CircleF circle)
+                else if (collider.Shape is CircleF circle)
                 {
-                    var circleInPixelSpace = new CircleF((Vector2)circle.Center * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
-                    spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 8f), Color.Orange);
+                    var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
+                    spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), Color.Orange);
                 }
             }
         }
@@ -77,33 +73,33 @@ namespace MonoGame
         /// <summary>
         /// Draws grid in world space.
         /// </summary>
-		internal static void DrawGrid(in SpriteBatch spriteBatch, int mapWidth, int mapHeight, Color color)
+		internal static void DrawGrid(in SpriteBatch spriteBatch, int mapWidth, int mapHeight, Color color, int pixelsPerUnits)
 		{
             int halfWidth = mapWidth / 2;
             int halfHeight = mapHeight / 2;
 
 
-            for (int i = 0; i < mapHeight / Units.PixelsPerUnit + 1; i++)
+            for (int i = 0; i < mapHeight / pixelsPerUnits + 1; i++)
             {
                 int yPos =
-                    (int)(Camera.position.Y) * Units.PixelsPerUnit +
+                    (int)(Camera.position.Y) * pixelsPerUnits +
                     -halfHeight +
-                    i * Units.PixelsPerUnit;
+                    i * pixelsPerUnits;
 
                 Color lineColor = color; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
 
-                spriteBatch.DrawLine(new Vector2(Camera.position.X * Units.PixelsPerUnit - halfWidth, yPos), mapWidth, 0f, lineColor);
+                spriteBatch.DrawLine(new Vector2(Camera.position.X * pixelsPerUnits - halfWidth, yPos), mapWidth, 0f, lineColor);
             }
-            for (int i = 0; i < mapWidth / Units.PixelsPerUnit + 1; i++)
+            for (int i = 0; i < mapWidth / pixelsPerUnits + 1; i++)
             {
                 int xPos =
-                    (int)(Camera.position.X) * Units.PixelsPerUnit +
+                    (int)(Camera.position.X) * pixelsPerUnits +
                     -halfWidth +
-                    i * Units.PixelsPerUnit;
+                    i * pixelsPerUnits;
 
                 Color lineColor = color; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
 
-                spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * Units.PixelsPerUnit - halfHeight), mapHeight, 90f * (MathF.PI / 180f), lineColor);
+                spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * pixelsPerUnits - halfHeight), mapHeight, 90f * (MathF.PI / 180f), lineColor);
             }
         }
     }

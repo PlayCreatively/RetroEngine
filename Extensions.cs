@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Entity;
+using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
 using tainicom.Aether.Physics2D.Collision;
@@ -9,9 +10,27 @@ namespace MonoGame
 {
 	public static class Extensions
 	{
-		
-        #region Draw Overrides
-        public static void DrawRay(this BasicEffect basicEffect, Vector2 start, Vector2 end)
+		//public static bool CollideWith<T>(this T collidable) where T : ICollidable
+		//{
+
+		//}
+
+		public static bool Intersects<T>(this T collidable, T other) where T : ICollidable
+		{
+			//setting the (hopefully) copied shape struct's position to be in object space
+			var newShapeA = collidable.Shape;
+			var newShapeB = other.Shape;
+			newShapeA.Position = collidable.Position;
+            newShapeB.Position = other.Position;
+
+			Debug.Line(newShapeA.Position, newShapeB.Position);
+
+            return newShapeA.Intersects(newShapeB);
+		}
+
+
+		#region Draw Overrides
+		public static void DrawRay(this BasicEffect basicEffect, Vector2 start, Vector2 end)
             =>
 			basicEffect.DrawLines(Color.Red, start, start + end);
         public static void DrawRay(this BasicEffect basicEffect, Color color, Vector2 start, Vector2 end)
@@ -20,12 +39,6 @@ namespace MonoGame
         public static void DrawLines(this BasicEffect basicEffect, params Vector2[] vertices)
             =>
 			basicEffect.DrawLines(Color.Red, vertices); 
-        public static void DrawLines(this BasicEffect basicEffect, RayCastInput ray)
-			=>
-			basicEffect.DrawLines(ray.Point1, ray.Point2);
-        public static void DrawRay(this RayCastInput ray)
-			=>
-			Debug.Line(ray.Point1, ray.Point2);
 		#endregion
 
 		public static void DrawLines(this BasicEffect basicEffect, Color color, params Vector2[] vertices)
@@ -42,8 +55,6 @@ namespace MonoGame
 			}
 			basicEffect.GraphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.LineStrip, verticies, 0, length, indecies, 0, length - 1);
 		}
-
-
 
 		public static Vector2 PixelPosition(this IHasPosition hasPosition) => hasPosition.Position.PixelUnits();
 		public static Vector2 PixelUnits(this Vector2 v) => (v * Units.Unit2Pixel).GetRound();

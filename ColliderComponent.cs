@@ -1,0 +1,277 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using MonoGame.Entity;
+using MonoGame.Extended;
+
+namespace MonoGame
+{
+    public class CollisionEventArgs : EventArgs
+    {
+        /// <summary>
+        /// Gets the object being collided with.
+        /// </summary>
+        public ICollidable Other { get; internal set; }
+
+        /// <summary>
+        /// Gets a vector representing the overlap between the two objects.
+        /// </summary>
+        /// <remarks>
+        /// This vector starts at the edge of <see cref="Other"/> and ends at
+        /// the Actor's location.
+        /// </remarks>
+        public Vector2 PenetrationVector { get; internal set; }
+    }
+
+    public interface ICollidable
+    {
+        IShapeF Shape { get; }
+        Vector2 Position { get; }
+        bool IsStatic { get; }
+
+        void OnCollision(CollisionEventArgs collisionInfo);
+    }
+
+    public interface ICollideWith<T> where T : struct, IShapeF
+    {
+        bool Overlap(T other);
+    }
+
+    public static class Collider
+    {
+        internal static List<ICollidable> Colliders = new(4);
+
+        internal static void CheckCollisions()
+        {
+            var Colliders = Collider.Colliders;
+            for (int i = 0; i < Colliders.Count; i++)
+                for (int o = i+1; o < Colliders.Count; o++)
+                {
+                    Console.WriteLine($"comparing {i} : {o}");
+                    if (Colliders[i].Intersects(Colliders[o]))
+                    {
+                        Console.WriteLine($" {i} and {o} ARE COLLIDING!");
+                        GenerateCollisionData(Colliders[i], Colliders[o]);
+                    }
+                    
+                }
+        }
+
+        static void GenerateCollisionData(ICollidable colA, ICollidable colB)
+        {
+            // Generate list of collision Infos
+            Vector2 penetrationVector = CalculatePenetrationVector(colA.Shape, colB.Shape);
+
+            if (!colA.IsStatic)
+            {
+                var collisionInfoA = new CollisionEventArgs()
+                {
+                    Other = colB,
+                    PenetrationVector = -penetrationVector
+                };
+                colA.OnCollision(collisionInfoA);
+            }
+            if (!colB.IsStatic)
+            {
+                var collisionInfoB = new CollisionEventArgs()
+                {
+                    Other = colA,
+                    PenetrationVector = penetrationVector
+                };
+                colB.OnCollision(collisionInfoB);
+
+            }
+
+        }
+
+        #region Penetration Vectors
+
+        /// <summary>
+        /// Calculate a's penetration into b
+        /// </summary>
+        /// <param name="a">The penetrating shape.</param>
+        /// <param name="b">The shape being penetrated.</param>
+        /// <returns>The distance vector from the edge of b to a's Position</returns>
+        private static Vector2 CalculatePenetrationVector(IShapeF a, IShapeF b) => a switch
+        {
+            BoundingRectangle rectA when b is BoundingRectangle rectB
+                => PenetrationVector(rectA, rectB),
+            CircleF circA when b is CircleF circB
+                => PenetrationVector(circA, circB),
+            CircleF circA when b is BoundingRectangle rectB
+                => PenetrationVector(circA, rectB),
+            BoundingRectangle rectA when b is CircleF circB
+                => PenetrationVector(rectA, circB),
+            _
+                => throw new NotSupportedException("Shapes must be either a CircleF or RectangleF"),
+        };
+
+        private static Vector2 PenetrationVector(RectangleF rect1, RectangleF rect2)
+        {
+            var intersectingRectangle = RectangleF.Intersection(rect1, rect2);
+
+            Vector2 penetration;
+            if (intersectingRectangle.Width < intersectingRectangle.Height)
+            {
+                var d = rect1.Center.X < rect2.Center.X
+                    ? intersectingRectangle.Width
+                    : -intersectingRectangle.Width;
+                penetration = new Vector2(d, 0);
+            }
+            else
+            {
+                var d = rect1.Center.Y < rect2.Center.Y
+                    ? intersectingRectangle.Height
+                    : -intersectingRectangle.Height;
+                penetration = new Vector2(0, d);
+            }
+
+            return penetration;
+        }
+
+        private static Vector2 PenetrationVector(CircleF circ1, CircleF circ2)
+        {
+            if (!circ1.Intersects(circ2))
+            {
+                return Vector2.Zero;
+            }
+
+            var displacement = Point2.Displacement(circ1.Center, circ2.Center);
+
+            Vector2 desiredDisplacement;
+            if (displacement != Vector2.Zero)
+            {
+                desiredDisplacement = displacement.NormalizedCopy() * (circ1.Radius + circ2.Radius);
+            }
+            else
+            {
+                desiredDisplacement = -Vector2.UnitY * (circ1.Radius + circ2.Radius);
+            }
+
+
+            var penetration = displacement - desiredDisplacement;
+            return penetration;
+        }
+
+        private static Vector2 PenetrationVector(CircleF circ, RectangleF rect)
+        {
+            var collisionPoint = rect.ClosestPointTo(circ.Center);
+            var cToCollPoint = collisionPoint - circ.Center;
+
+            if (rect.Contains(circ.Center) || cToCollPoint.Equals(Vector2.Zero))
+            {
+                var displacement = Point2.Displacement(circ.Center, rect.Center);
+
+                Vector2 desiredDisplacement;
+                if (displacement != Vector2.Zero)
+                {
+                    // Calculate penetration as only in X or Y direction.
+                    // Whichever is lower.
+                    var dispx = new Vector2(displacement.X, 0);
+                    var dispy = new Vector2(0, displacement.Y);
+                    dispx.Normalize();
+                    dispy.Normalize();
+
+                    dispx *= (circ.Radius + rect.Width / 2);
+                    dispy *= (circ.Radius + rect.Height / 2);
+
+                    if (dispx.LengthSquared() < dispy.LengthSquared())
+                    {
+                        desiredDisplacement = dispx;
+                        displacement.Y = 0;
+                    }
+                    else
+                    {
+                        desiredDisplacement = dispy;
+                        displacement.X = 0;
+                    }
+                }
+                else
+                {
+                    desiredDisplacement = -Vector2.UnitY * (circ.Radius + rect.Height / 2);
+                }
+
+                var penetration = displacement - desiredDisplacement;
+                return penetration;
+            }
+            else
+            {
+                var penetration = circ.Radius * cToCollPoint.NormalizedCopy() - cToCollPoint;
+                return penetration;
+            }
+        }
+
+        private static Vector2 PenetrationVector(RectangleF rect, CircleF circ)
+        {
+            return -PenetrationVector(circ, rect);
+        }
+
+        #endregion
+    }
+
+    public class ColliderComponent<T> : Component, ICollidable
+        where T : struct, IShapeF
+    {
+        
+
+        Vector2 Offset
+        {
+            get => shape.Position; 
+            set => shape.Position = value;
+        }
+        private T shape;
+        public T Shape
+        {
+            get => shape;
+            set => shape = value;
+        }
+        IShapeF ICollidable.Shape => shape;
+
+        public Vector2 Position
+        {
+            get => gameObject.Position + Offset; 
+        }
+
+        public bool IsStatic { get; set; }
+
+        public override void Update(GameTime gameTime)
+        {
+            //new BoundingRectangle()
+        }
+
+        protected override void Start()
+        {
+            Collider.Colliders.Add(this);
+        }
+
+        protected override void OnEnabledChanged(object sender, EventArgs args)
+        {
+            if(Enabled)
+                Collider.Colliders.Add(this);
+            else
+                Collider.Colliders.Remove(this);
+        }
+
+        public void OnCollision(CollisionEventArgs collisionInfo)
+        {
+            ////if I'm static do nothing.
+            //if (IsStatic)
+            //    return;
+            //else
+
+            //if both objects are not static: displace each object by half the PenetrationVector.
+            if (collisionInfo.Other is ICollidable collisionTarget 
+                && !collisionTarget.IsStatic)
+                gameObject.Position -= collisionInfo.PenetrationVector * .5f;
+
+            else
+                gameObject.Position -= collisionInfo.PenetrationVector;
+
+            foreach (var item in GameObject.Components.OfType<PhysicsComponent>())
+            {
+                item.velocity.Y = 0;
+            }
+        }
+    }
+}

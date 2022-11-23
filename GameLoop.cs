@@ -65,6 +65,7 @@ namespace MonoGame
 			Units.resolution = new Point(MapWidth, MapHeight);
 			Units.PixelsPerUnit = 8;
 
+
 			this.backgroundColor = backgroundColor ?? Color.Black;
 		}
 
@@ -97,7 +98,6 @@ namespace MonoGame
             _spriteBatch = new SpriteBatch(GraphicsDevice);
             _canvasBatch = new SpriteBatch(GraphicsDevice);
             target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
-			CollisionTargetComponent.CollisionComponent.Initialize();
 
             // TODO: use this.Content to load your game content here
             OnStart?.Invoke();
@@ -112,7 +112,7 @@ namespace MonoGame
 			Time.gameTime = gameTime;
 			Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 			Physics.World.Step(gameTime.ElapsedGameTime);
-			CollisionTargetComponent.CollisionComponent.Update(gameTime);
+            Collider.CheckCollisions();
 
 			if (GetExitInput)
 				Exit();
@@ -185,7 +185,8 @@ namespace MonoGame
 			SpriteEffects spriteEffect;
 
 #if DEBUG
-			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f);
+			//Draw units grid
+			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
 #endif
 			//Draw every renderer component according to its position
 			foreach (var renderer in renderers)
@@ -206,16 +207,15 @@ namespace MonoGame
                 _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
 			}
 
-
 #if !DEBUG
             _spriteBatch.End();
 #else
 
 			//Draw colliders
-			Debug.DrawColliders(_spriteBatch, CollisionTargetComponent.CollisionComponent.CollisionActors.Values);
+			Debug.DrawColliders(_spriteBatch, Collider.Colliders);
 
             //draw camera cursor
-            _spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Size2(2, 2)), new Color(Color.Red * .7f, 1f));
+            _spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
 
             //Draw Lines
             while (Debug.drawCommands.TryPop(out var draw))
