@@ -10,13 +10,11 @@
 		public BasicObject(string fileName) : base(fileName)
         {
 			Renderer = this.AddComponent<Renderer>(fileName);
-            CreateBody(Renderer.Extents);
         }
 
         public void SetTexture(string fileName)
 		{
 			Renderer.SetTexture(fileName);
-			CreateBody(Renderer.Extents);
 		}
 	}
 }

@@ -2,10 +2,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using MonoGame.Extended.BitmapFonts;
-using MonoGame.Extended.Collisions;
 using System;
 using System.Collections.Generic;
-using tainicom.Aether.Physics2D.Collision;
 
 namespace MonoGame
 {

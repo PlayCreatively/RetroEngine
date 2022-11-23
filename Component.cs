@@ -11,7 +11,8 @@ namespace MonoGame.Entity
 	public abstract class Component : GameComponent, IComponent
     {
 		internal IGameObject gameObject;
-		public IGameObject GameObject => gameObject;
+		public virtual IGameObject GameObject => gameObject;
+
 		public Vector2 Position
 		{
 			get => gameObject.Position;

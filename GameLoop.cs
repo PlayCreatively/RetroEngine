@@ -111,7 +111,6 @@ namespace MonoGame
 		{
 			Time.gameTime = gameTime;
 			Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-			Physics.World.Step(gameTime.ElapsedGameTime);
             Collider.CheckCollisions();
 
 			if (GetExitInput)
@@ -210,12 +209,11 @@ namespace MonoGame
 #if !DEBUG
             _spriteBatch.End();
 #else
-
-			//Draw colliders
-			Debug.DrawColliders(_spriteBatch, Collider.Colliders);
+            //Draw colliders
+            Debug.DrawColliders(_spriteBatch, Collider.Colliders);
 
             //draw camera cursor
-            _spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
+            //_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
 
             //Draw Lines
             while (Debug.drawCommands.TryPop(out var draw))

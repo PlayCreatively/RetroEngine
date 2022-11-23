@@ -49,12 +49,13 @@ namespace MonoGame
             for (int i = 0; i < Colliders.Count; i++)
                 for (int o = i+1; o < Colliders.Count; o++)
                 {
-                    Console.WriteLine($"comparing {i} : {o}");
-                    if (Colliders[i].Intersects(Colliders[o]))
-                    {
-                        Console.WriteLine($" {i} and {o} ARE COLLIDING!");
+                    var pos1 = Colliders[i].Position * Units.PixelsPerUnit;
+                    var pos2 = Colliders[o].Position * Units.PixelsPerUnit;
+                    bool intersects = Colliders[i].Intersects(Colliders[o]);
+                    Debug.Custom(sb => sb.DrawLine(pos1, pos2, intersects ? Color.Red : Color.Yellow));
+
+                    if (intersects)
                         GenerateCollisionData(Colliders[i], Colliders[o]);
-                    }
                     
                 }
         }
@@ -122,7 +123,7 @@ namespace MonoGame
 
             //Draw intersecting rectangle
             var interRectInPixelSpace = new RectangleF((Vector2)intersectingRect.Position * Units.PixelsPerUnit, intersectingRect.Size * Units.PixelsPerUnit);
-            Debug.Custom(sb => sb.DrawRectangle(interRectInPixelSpace, Color.Orange));
+            Debug.Custom(sb => sb.DrawRectangle(interRectInPixelSpace, Color.HotPink));
 
             Vector2 penetration;
             if (intersectingRect.Width < intersectingRect.Height)
@@ -266,6 +267,7 @@ namespace MonoGame
 
         public void OnCollision(CollisionEventArgs collisionInfo)
         {
+            var penVec = collisionInfo.PenetrationVector;
             ////if I'm static do nothing.
             //if (IsStatic)
             //    return;
@@ -274,15 +276,18 @@ namespace MonoGame
             //if both objects are not static: displace each object by half the PenetrationVector.
             if (collisionInfo.Other is ICollidable collisionTarget 
                 && !collisionTarget.IsStatic)
-                gameObject.Position += collisionInfo.PenetrationVector * .5f;
-
+                gameObject.Position += penVec * .5f;
             else
-                gameObject.Position += collisionInfo.PenetrationVector;
+                gameObject.Position += penVec;
 
-            foreach (var item in GameObject.Components.OfType<PhysicsComponent>())
-            {
-                item.velocity.Y = 0;
-            }
+            PhysicsComponent pc = GameObject.Components.OfType<PhysicsComponent>().First();
+
+            //Clamp velocity from the impact direction
+            if (penVec.Y != 0 && 
+                penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
+                pc.velocity.Y = 0;
+            else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
+                pc.velocity.X = 0;
         }
     }
 }
