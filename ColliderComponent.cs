@@ -41,7 +41,6 @@ namespace MonoGame
     public static class Collider
     {
         internal static List<ICollidable> Colliders = new(4);
-        internal static RectangleF? intersectingRectangle;
 
         internal static void CheckCollisions()
         {
@@ -49,11 +48,15 @@ namespace MonoGame
             for (int i = 0; i < Colliders.Count; i++)
                 for (int o = i+1; o < Colliders.Count; o++)
                 {
-                    var pos1 = Colliders[i].Position * Units.PixelsPerUnit;
-                    var pos2 = Colliders[o].Position * Units.PixelsPerUnit;
                     bool intersects = Colliders[i].Intersects(Colliders[o]);
-                    Debug.Custom(sb => sb.DrawLine(pos1, pos2, intersects ? Color.Red : Color.Yellow));
-
+#if DEBUG
+                    if (Debug.DisplayCollisionChecks)
+                    {
+                        var pos1 = Colliders[i].Position * Units.PixelsPerUnit;
+                        var pos2 = Colliders[o].Position * Units.PixelsPerUnit;
+                        Debug.Custom(sb => sb.DrawLine(pos1, pos2, intersects ? Color.Red : Color.Yellow));
+                    }
+#endif
                     if (intersects)
                         GenerateCollisionData(Colliders[i], Colliders[o]);
                     

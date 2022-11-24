@@ -15,6 +15,8 @@ namespace MonoGame
         //};
         internal static Stack<Action<SpriteBatch>> drawCommands = new();
 		internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
+        public static bool DisplayCollisionChecks { get; set; }
+        public static bool DisplayIntersections { get; set; }
 
 		public enum DrawSpace { WorldSpace, CanvasSpace }
 
