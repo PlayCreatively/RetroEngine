@@ -111,7 +111,6 @@ namespace MonoGame
 		{
 			Time.gameTime = gameTime;
 			Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            Collider.CheckCollisions();
 
 			if (GetExitInput)
 				Exit();
@@ -119,6 +118,8 @@ namespace MonoGame
 				SetFullscreen(!_graphics.IsFullScreen);
 
 			base.Update(gameTime);
+
+            Collider.CheckCollisions();
 		}
 
 		public void SetFullscreen(bool fullscreen)
