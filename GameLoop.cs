@@ -105,7 +105,10 @@ namespace MonoGame
 		}
 
 		bool fullscreenInput;
-		static bool GetFullscreenInput => Keyboard.GetState().IsKeyDown(Keys.Enter) || Keyboard.GetState().IsKeyDown(Keys.F);
+		static bool GetFullscreenInput => 
+			   Keyboard.GetState().IsKeyDown(Keys.Enter) 
+			|| Keyboard.GetState().IsKeyDown(Keys.F) 
+			|| GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.Y);
 		static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
 		protected override void Update(GameTime gameTime)
 		{
