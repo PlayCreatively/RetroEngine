@@ -22,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MonoGame.Extended\src\cs\MonoGame.Extended.Collisions\MonoGame.Extended.Collisions.csproj" />
     <ProjectReference Include="..\MonoGame.Extended\src\cs\MonoGame.Extended\MonoGame.Extended.csproj" />
   </ItemGroup>
 
