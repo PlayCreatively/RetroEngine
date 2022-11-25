@@ -15,6 +15,12 @@ namespace MonoGame.Entity
             get => _gravity;
             set => _gravity = Math.Clamp(value, 0f, 1f);
         }
+
+        protected override void Start()
+        {
+            UpdateOrder = 100;
+        }
+
         public override void Update(GameTime gameTime)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
