@@ -30,6 +30,8 @@ namespace MonoGame
         Vector2 Position { get; }
         bool IsStatic { get; }
 
+        event Action<CollisionEventArgs>? OnCollisionEv;
+
         void OnCollision(CollisionEventArgs collisionInfo);
     }
 
@@ -230,6 +232,8 @@ namespace MonoGame
     public class ColliderComponent<T> : Component, ICollidable
         where T : struct, IShapeF
     {
+        public event Action<CollisionEventArgs>? OnCollisionEv;
+
         Vector2 Offset
         {
             get => shape.Position; 
@@ -268,6 +272,7 @@ namespace MonoGame
                 Collider.Colliders.Remove(this);
         }
 
+
         public void OnCollision(CollisionEventArgs collisionInfo)
         {
             var penVec = collisionInfo.PenetrationVector;
@@ -291,6 +296,8 @@ namespace MonoGame
                 pc.velocity.Y = 0;
             else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
                 pc.velocity.X = 0;
+
+            OnCollisionEv?.Invoke(collisionInfo);
         }
     }
 }
