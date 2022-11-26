@@ -17,6 +17,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="MonoGame.Extended\**" />
+    <EmbeddedResource Remove="MonoGame.Extended\**" />
+    <None Remove="MonoGame.Extended\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove=".gitattributes" />
     <None Remove=".gitignore" />
     <None Remove="README.md" />
@@ -28,7 +34,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MonoGame.Extended\src\cs\MonoGame.Extended\MonoGame.Extended.csproj" />
+    <ProjectReference Include="MonoGame.Extended\src\cs\MonoGame.Extended\MonoGame.Extended.csproj" />
   </ItemGroup>
 
 </Project>
