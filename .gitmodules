@@ -1,0 +1,3 @@
+[submodule "MonoGame.Extended"]
+	path = MonoGame.Extended
+	url = https://github.com/PlayCreatively/MonoGame.Extended
