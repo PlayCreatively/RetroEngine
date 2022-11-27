@@ -20,6 +20,18 @@ namespace MonoGame.Entity
 
 	}
 
+	public interface IHave<TSelf, T>: IGameObject
+        where TSelf : IGameObject
+		where T : IComponent
+	{
+        /// <summary>
+        /// Get the <typeparamref name="T"/> that the <typeparamref name="TSelf"/> has.
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <returns></returns>
+        T Get<T1>() where T1 : T;
+		public abstract static TSelf Create(T component);
+	}
 
     public interface IInitialize
 	{
@@ -63,6 +75,12 @@ namespace MonoGame.Entity
         {
 			
 			GC.SuppressFinalize(this);
+        }
+
+
+        public static GameObject Create(ICollidable component)
+        {
+            throw new NotImplementedException();
         }
 
         public GameObject(string name)

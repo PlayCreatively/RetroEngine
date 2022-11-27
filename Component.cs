@@ -3,15 +3,26 @@ using System;
 
 namespace MonoGame.Entity
 {
-    public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosition
-    {
-        IGameObject GameObject { get; }
-        internal void Initialize(IGameObject gameObject);
+    public interface IComponent<T>: IGameComponent, IUpdateable, IDisposable, IHasPosition
+	{
+        T GameObject { get; }
+        internal void Initialize(T gameObject);
     }
-	public abstract class Component : GameComponent, IComponent
+    public interface IComponent: IComponent<IGameObject>
     {
-		internal IGameObject gameObject;
-		public virtual IGameObject GameObject => gameObject;
+    }
+
+	public abstract class Component : Component<IGameObject>
+	{
+
+	}
+
+
+    public abstract class Component<T> : GameComponent, IComponent<T> where T : IGameObject
+    {
+		internal T gameObject;
+		public T GameObject => gameObject;
+		IGameObject IComponent.GameObject => gameObject;
 
 		public Vector2 Position
 		{
@@ -19,9 +30,10 @@ namespace MonoGame.Entity
 			set => gameObject.Position = value;
 		}
 
+		void IComponent<T>.Initialize(T gameObject) { }
 		void IComponent.Initialize(IGameObject gameObject)
 		{
-			this.gameObject = gameObject;
+			this.gameObject = (T)gameObject;
 			gameObject.ComponentsIn.Add(this);
 			Game.Components.Add(this);
 			Start();

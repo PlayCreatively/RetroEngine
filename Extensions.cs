@@ -101,6 +101,19 @@ namespace MonoGame
 			return newComponent;
 		}
 
+        public static T AddComponent<G, T>(this G gameObject, out T component) where T : IComponent<G>, new() where G : IGameObject
+        {
+            T newComponent = new();
+            newComponent.Initialize(gameObject);
+            return newComponent;
+        }
+
+        public static void AddComponent<G, T>(this G gameObject, out T component) where T : IComponent<G>, new() where G : IGameObject
+        {
+            component = new();
+            component.Initialize(gameObject);
+        }
+
         static internal void AddComponent<T>(this IGameObject gameObject, T component) where T : IComponent
         {
 			component.Initialize(gameObject);
