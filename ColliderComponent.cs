@@ -288,14 +288,17 @@ namespace MonoGame
             else
                 gameObject.Position += penVec;
 
-            PhysicsComponent pc = GameObject.Components.OfType<PhysicsComponent>().First();
+            PhysicsComponent? pc = GameObject.Components.OfType<PhysicsComponent>().FirstOrDefault();
 
-            //Clamp velocity from the impact direction
-            if (penVec.Y != 0 && 
-                penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
-                pc.velocity.Y = 0;
-            else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
-                pc.velocity.X = 0;
+            if(pc != null)
+            {
+                //Clamp velocity from the impact direction
+                if (penVec.Y != 0 && 
+                    penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
+                    pc.velocity.Y = 0;
+                else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
+                    pc.velocity.X = 0;
+            }
 
             OnCollisionEv?.Invoke(collisionInfo);
         }
