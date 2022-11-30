@@ -17,14 +17,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="DLLs\**" />
     <Compile Remove="MonoGame.Extended\**" />
+    <EmbeddedResource Remove="DLLs\**" />
     <EmbeddedResource Remove="MonoGame.Extended\**" />
+    <None Remove="DLLs\**" />
     <None Remove="MonoGame.Extended\**" />
   </ItemGroup>
 
   <ItemGroup>
+    <None Remove=".git" />
     <None Remove=".gitattributes" />
     <None Remove=".gitignore" />
+    <None Remove=".gitmodules" />
     <None Remove="README.md" />
   </ItemGroup>
 
