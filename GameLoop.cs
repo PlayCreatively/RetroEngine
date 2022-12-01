@@ -91,7 +91,7 @@ namespace MonoGame
 			base.Initialize();
 		}
 
-		public Texture2D Load(string name) => Content.Load<Texture2D>(name);
+		public T Load<T>(string name) => Content.Load<T>(name);
 
 		protected override void LoadContent()
 		{
