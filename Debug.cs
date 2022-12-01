@@ -17,7 +17,7 @@ namespace MonoGame
 		internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
         public static bool DisplayCollisionChecks { get; set; }
         public static bool DisplayIntersections { get; set; }
-
+        public static Color Color;
 		public enum DrawSpace { WorldSpace, CanvasSpace }
 
         public static void Draw(string text, Vector2 position, float rotation = 0f, BitmapFont font = default, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
@@ -60,12 +60,12 @@ namespace MonoGame
                 if (collider.Shape is BoundingRectangle rectangle)
                 {
                     var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
-                    spriteBatch.DrawRectangle(rectangleInPixelSpace, Color.Orange);
+                    spriteBatch.DrawRectangle(rectangleInPixelSpace, collider.IsStatic ? Color.Red : Color.Orange);
                 }
                 else if (collider.Shape is CircleF circle)
                 {
                     var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
-                    spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), Color.Orange);
+                    spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), collider.IsStatic ? Color.Red : Color.Orange);
                 }
             }
         }
