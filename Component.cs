@@ -13,7 +13,7 @@ namespace MonoGame.Entity
 		internal IGameObject gameObject;
 		public virtual IGameObject GameObject => gameObject;
 
-		public Vector2 Position
+		public virtual Vector2 Position
 		{
 			get => gameObject.Position;
 			set => gameObject.Position = value;
