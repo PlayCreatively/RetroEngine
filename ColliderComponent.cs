@@ -24,25 +24,36 @@ namespace MonoGame
         public Vector2 PenetrationVector { get; internal set; }
     }
 
+    /// <summary>
+    /// A collidable that acts on his collisions.
+    /// </summary>
+    public interface ICollidableActor: ICollidable
+    {
+        event Action<CollisionEventArgs>? OnCollisionEv;
+        void OnCollision(CollisionEventArgs collisionInfo);
+
+    }
     public interface ICollidable
     {
         IShapeF Shape { get; }
         Vector2 Position { get; }
         bool IsStatic { get; }
 
-        event Action<CollisionEventArgs>? OnCollisionEv;
-
-        void OnCollision(CollisionEventArgs collisionInfo);
-    }
-
-    public interface ICollideWith<T> where T : struct, IShapeF
-    {
-        bool Overlap(T other);
     }
 
     public static class Collider
     {
-        internal static List<ICollidable> Colliders = new(4);
+        internal static readonly List<ICollidable> Colliders = new(4);
+
+        public static void AddToSimulation(ICollidable collidable)
+        {
+            Colliders.Add(collidable);
+        }
+
+        public static void RemoveFromSimulation(ICollidable collidable)
+        {
+            Colliders.Remove(collidable);
+        }
 
         internal static void CheckCollisions()
         {
@@ -50,6 +61,10 @@ namespace MonoGame
             for (int i = 0; i < Colliders.Count; i++)
                 for (int o = i+1; o < Colliders.Count; o++)
                 {
+                    // Skip collision check if both are static
+                    if (Colliders[i].IsStatic && Colliders[o].IsStatic)
+                        continue;
+
                     bool intersects = Colliders[i].Intersects(Colliders[o]);
 #if DEBUG
                     if (Debug.DisplayCollisionChecks)
@@ -78,26 +93,26 @@ namespace MonoGame
 
             Vector2 penetrationVector = CalculatePenetrationVector(shapeA, shapeB);
 
-            if (!colA.IsStatic)
+            if (!colA.IsStatic && colA is ICollidableActor actorA)
             {
                 var collisionInfoA = new CollisionEventArgs()
                 {
                     Other = colB,
                     PenetrationVector = -penetrationVector
                 };
-                colA.OnCollision(collisionInfoA);
+                actorA.OnCollision(collisionInfoA);
             }
-            if (!colB.IsStatic)
+
+            if (!colB.IsStatic && colB is ICollidableActor actorB) 
             {
                 var collisionInfoB = new CollisionEventArgs()
                 {
                     Other = colA,
                     PenetrationVector = penetrationVector
                 };
-                colB.OnCollision(collisionInfoB);
+                actorB.OnCollision(collisionInfoB);
 
             }
-
         }
 
         #region Penetration Vectors
@@ -229,10 +244,47 @@ namespace MonoGame
         #endregion
     }
 
+    public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
+        where T : struct, IShapeF
+    {
+        public override bool IsStatic => false;
+        public event Action<CollisionEventArgs>? OnCollisionEv;
+
+        public void OnCollision(CollisionEventArgs collisionInfo)
+        {
+            var penVec = collisionInfo.PenetrationVector;
+
+            //if both objects are not static: displace each object by half the PenetrationVector.
+            if (!IsStatic && !collisionInfo.Other.IsStatic)
+                gameObject.Position += penVec * .5f;
+            else
+                gameObject.Position += penVec;
+
+            PhysicsComponent? pc = GameObject.Components.OfType<PhysicsComponent>().FirstOrDefault();
+
+            if (pc != null)
+            {
+                //Clamp velocity from the impact direction
+                if (penVec.Y != 0 &&
+                    penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
+                    pc.velocity.Y = 0;
+                else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
+                    pc.velocity.X = 0;
+            }
+
+            OnCollisionEv?.Invoke(collisionInfo);
+        }
+    }
+
+    /// <summary>
+    /// Simple generic collider that's static by default and does nothing on collision
+    /// </summary>
+    /// <typeparam name="T"></typeparam>
     public class ColliderComponent<T> : Component, ICollidable
         where T : struct, IShapeF
     {
-        public event Action<CollisionEventArgs>? OnCollisionEv;
+
+        public virtual bool IsStatic => true;
 
         Vector2 Offset
         {
@@ -247,60 +299,23 @@ namespace MonoGame
         }
         IShapeF ICollidable.Shape => shape;
 
-        public Vector2 Position
+        public override Vector2 Position
         {
             get => gameObject.Position + Offset; 
         }
 
-        public bool IsStatic { get; set; }
-
-        public override void Update(GameTime gameTime)
-        {
-            //new BoundingRectangle()
-        }
 
         protected override void Start()
         {
-            Collider.Colliders.Add(this);
+            Collider.AddToSimulation(this);
         }
 
         protected override void OnEnabledChanged(object sender, EventArgs args)
         {
             if(Enabled)
-                Collider.Colliders.Add(this);
+                Collider.AddToSimulation(this);
             else
-                Collider.Colliders.Remove(this);
-        }
-
-
-        public void OnCollision(CollisionEventArgs collisionInfo)
-        {
-            var penVec = collisionInfo.PenetrationVector;
-            ////if I'm static do nothing.
-            //if (IsStatic)
-            //    return;
-            //else
-
-            //if both objects are not static: displace each object by half the PenetrationVector.
-            if (collisionInfo.Other is ICollidable collisionTarget 
-                && !collisionTarget.IsStatic)
-                gameObject.Position += penVec * .5f;
-            else
-                gameObject.Position += penVec;
-
-            PhysicsComponent? pc = GameObject.Components.OfType<PhysicsComponent>().FirstOrDefault();
-
-            if(pc != null)
-            {
-                //Clamp velocity from the impact direction
-                if (penVec.Y != 0 && 
-                    penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
-                    pc.velocity.Y = 0;
-                else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
-                    pc.velocity.X = 0;
-            }
-
-            OnCollisionEv?.Invoke(collisionInfo);
+                Collider.RemoveFromSimulation(this);
         }
     }
 }
