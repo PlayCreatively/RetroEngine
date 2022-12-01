@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Entity;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace MonoGame
 {
@@ -106,7 +107,8 @@ namespace MonoGame
 			component.Initialize(gameObject);
         }
 
-        public static bool GetComponent<T>(this GameObject gameObject, out T? component) where T : class, IGameComponent, IUpdateable
+		
+        public static bool GetComponent<T>(this IGameObject gameObject, [NotNullWhen(true)] out T? component) where T : class, IGameComponent, IUpdateable
         {
             for (int i = 0, length = gameObject.Components.Count; i < length; i++)
                 if (gameObject.Components[i] is T returnValue)
