@@ -1,20 +1,19 @@
-﻿namespace MonoGame.Entity
+﻿namespace RetroEngine;
+
+/// <summary>
+/// Visual physics game object
+/// </summary>
+public class BasicObject : PhysicsGameObject
 {
-	/// <summary>
-	/// Visual physics game object
-	/// </summary>
-	public class BasicObject : PhysicsGameObject
+	public Renderer Renderer { get; protected set; }
+
+	public BasicObject(string fileName) : base(fileName)
+    {
+		Renderer = this.AddComponent<Renderer>(fileName);
+    }
+
+    public void SetTexture(string fileName)
 	{
-		public Renderer Renderer { get; protected set; }
-
-		public BasicObject(string fileName) : base(fileName)
-        {
-			Renderer = this.AddComponent<Renderer>(fileName);
-        }
-
-        public void SetTexture(string fileName)
-		{
-			Renderer.SetTexture(fileName);
-		}
+		Renderer.SetTexture(fileName);
 	}
 }

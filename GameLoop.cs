@@ -1,249 +1,244 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using MonoGame.Entity;
-using MonoGame.Extended;
-using MonoGame.Extended.Sprites;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
-namespace MonoGame
+namespace RetroEngine;
+
+public class GameLoop : Game
 {
-    public class GameLoop : Game
+	readonly GraphicsDeviceManager _graphics;
+	private SpriteBatch _spriteBatch;
+	private SpriteBatch _canvasBatch;
+	RenderTarget2D target;
+
+	public static GameLoop Main { get; private set; }
+
+	//960x540
+	//640x360
+	//480x270
+	//384x216
+	//320x180
+	//240x135
+	//192x108
+	//160x90
+	//128x72
+	//96x54
+	//80x45
+	//64x36
+	//48x27
+	//32x18
+
+	//Link to the past: 256 × 224 | 30 tiles
+	//Other             320 x 180 | 31.25 tiles
+	//63 / 72
+	//4:3.5
+	public const int
+		MapWidth = 320-16*5,
+		MapHeight = 180;
+
+	//const int camSize = 1;
+	const int defaultWindowSize = 4;
+	readonly Color backgroundColor;
+
+	internal readonly List<Renderer> renderers = new ();
+
+
+	public Action OnStart;
+
+	public GameLoop(Action onStart, Color? backgroundColor = null): base()
 	{
-		readonly GraphicsDeviceManager _graphics;
-		private SpriteBatch _spriteBatch;
-		private SpriteBatch _canvasBatch;
-		RenderTarget2D target;
+		
+		this.OnStart = onStart;
+		Main = this;
+		_graphics = new GraphicsDeviceManager(this);
+		Window.AllowUserResizing = true;
+		IsMouseVisible = true;
 
-		public static GameLoop Main { get; private set; }
+		Content.RootDirectory = "Content";
 
-		//960x540
-		//640x360
-		//480x270
-		//384x216
-		//320x180
-		//240x135
-		//192x108
-		//160x90
-		//128x72
-		//96x54
-		//80x45
-		//64x36
-		//48x27
-		//32x18
-
-		//Link to the past: 256 × 224 | 30 tiles
-		//Other             320 x 180 | 31.25 tiles
-		//63 / 72
-		//4:3.5
-		public const int
-			MapWidth = 320-16*5,
-			MapHeight = 180;
-
-		//const int camSize = 1;
-		const int defaultWindowSize = 4;
-		readonly Color backgroundColor;
-
-		internal readonly List<Renderer> renderers = new ();
+		Units.resolution = new Point(MapWidth, MapHeight);
+		Units.PixelsPerUnit = 8;
 
 
-		public Action OnStart;
+		this.backgroundColor = backgroundColor ?? Color.Black;
+	}
 
-		public GameLoop(Action onStart, Color? backgroundColor = null): base()
-		{
-			
-			this.OnStart = onStart;
-			Main = this;
-			_graphics = new GraphicsDeviceManager(this);
-			Window.AllowUserResizing = true;
-			IsMouseVisible = true;
+	protected override void Initialize()
+	{
 
-			Content.RootDirectory = "Content";
-
-			Units.resolution = new Point(MapWidth, MapHeight);
-			Units.PixelsPerUnit = 8;
+		////Initialize all gameObjects
+		//foreach (var gameObject in gameObjects)
+		//{
+		//	gameObject.Initialize();
+		//}
 
 
-			this.backgroundColor = backgroundColor ?? Color.Black;
-		}
+		Window.ClientSizeChanged += (e, x) => ResizeCanvas();
 
-		protected override void Initialize()
-		{
+		_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
+		_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
+		_graphics.ApplyChanges();
+		Window.AllowUserResizing = true;
+		ResizeCanvas();
 
-			////Initialize all gameObjects
-			//foreach (var gameObject in gameObjects)
-			//{
-			//	gameObject.Initialize();
-			//}
+		
+		base.Initialize();
+	}
 
+	public T Load<T>(string name) => Content.Load<T>(name);
 
-			Window.ClientSizeChanged += (e, x) => ResizeCanvas();
+	protected override void LoadContent()
+	{
+        _spriteBatch = new SpriteBatch(GraphicsDevice);
+        _canvasBatch = new SpriteBatch(GraphicsDevice);
+        target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
 
-			_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
-			_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
-			_graphics.ApplyChanges();
-			Window.AllowUserResizing = true;
-			ResizeCanvas();
+        // TODO: use this.Content to load your game content here
+        OnStart?.Invoke();
 
-			
-			base.Initialize();
-		}
+	}
 
-		public T Load<T>(string name) => Content.Load<T>(name);
+	bool fullscreenInput;
+	static bool GetFullscreenInput => 
+		   Keyboard.GetState().IsKeyDown(Keys.Enter) 
+		|| Keyboard.GetState().IsKeyDown(Keys.F) 
+		|| GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.Y);
+	static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
+	protected override void Update(GameTime gameTime)
+	{
+		Time.gameTime = gameTime;
+		Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-		protected override void LoadContent()
-		{
-            _spriteBatch = new SpriteBatch(GraphicsDevice);
-            _canvasBatch = new SpriteBatch(GraphicsDevice);
-            target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
+		if (GetExitInput)
+			Exit();
+		if (fullscreenInput == false & (fullscreenInput = GetFullscreenInput))
+			SetFullscreen(!_graphics.IsFullScreen);
 
-            // TODO: use this.Content to load your game content here
-            OnStart?.Invoke();
-
-		}
-
-		bool fullscreenInput;
-		static bool GetFullscreenInput => 
-			   Keyboard.GetState().IsKeyDown(Keys.Enter) 
-			|| Keyboard.GetState().IsKeyDown(Keys.F) 
-			|| GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.Y);
-		static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
-		protected override void Update(GameTime gameTime)
-		{
-			Time.gameTime = gameTime;
-			Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-			if (GetExitInput)
-				Exit();
-			if (fullscreenInput == false & (fullscreenInput = GetFullscreenInput))
-				SetFullscreen(!_graphics.IsFullScreen);
-
-			base.Update(gameTime);
+		base.Update(gameTime);
 
             Collider.CheckCollisions();
-		}
+	}
 
-		public void SetFullscreen(bool fullscreen)
+	public void SetFullscreen(bool fullscreen)
+	{
+		Window.BeginScreenDeviceChange(fullscreen);
+		_graphics.HardwareModeSwitch = false;
+		_graphics.IsFullScreen = fullscreen;
+        if (fullscreen)
 		{
-			Window.BeginScreenDeviceChange(fullscreen);
-			_graphics.HardwareModeSwitch = false;
-			_graphics.IsFullScreen = fullscreen;
-            if (fullscreen)
-			{
-				DisplayMode curDisplayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+			DisplayMode curDisplayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
 
                 _graphics.PreferredBackBufferWidth = curDisplayMode.Width;
-				_graphics.PreferredBackBufferHeight = curDisplayMode.Height;
+			_graphics.PreferredBackBufferHeight = curDisplayMode.Height;
                 
-            }
-            else
-			{
-				_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
-				_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
-			}
+        }
+        else
+		{
+			_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
+			_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
+		}
 
+		_graphics.ApplyChanges();
+	}
+
+	Vector2 canvasDif;
+	float canvasScale;
+	readonly SamplerState pointSampler = new SamplerState() { Filter = TextureFilter.Point };
+	void ResizeCanvas()
+	{
+		if (!_graphics.IsFullScreen && Window.ClientBounds.Width < Units.resolution.X || Window.ClientBounds.Height < Units.resolution.Y)
+		{
+			_graphics.PreferredBackBufferWidth = Math.Max(Window.ClientBounds.Width, Units.resolution.X);
+			_graphics.PreferredBackBufferHeight = Math.Max(Window.ClientBounds.Height, Units.resolution.Y);
 			_graphics.ApplyChanges();
 		}
 
-		Vector2 canvasDif;
-		float canvasScale;
-		readonly SamplerState pointSampler = new SamplerState() { Filter = TextureFilter.Point };
-		void ResizeCanvas()
-		{
-			if (!_graphics.IsFullScreen && Window.ClientBounds.Width < Units.resolution.X || Window.ClientBounds.Height < Units.resolution.Y)
-			{
-				_graphics.PreferredBackBufferWidth = Math.Max(Window.ClientBounds.Width, Units.resolution.X);
-				_graphics.PreferredBackBufferHeight = Math.Max(Window.ClientBounds.Height, Units.resolution.Y);
-				_graphics.ApplyChanges();
-			}
+		float heightScale = Window.ClientBounds.Height / Units.resolution.Y;
+		float widthScale = Window.ClientBounds.Width / Units.resolution.X;
+		canvasScale = _graphics.IsFullScreen ? GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / Units.resolution.Y : Math.Min(heightScale, widthScale);
+		canvasScale = Math.Max(canvasScale, 1f);
 
-			float heightScale = Window.ClientBounds.Height / Units.resolution.Y;
-			float widthScale = Window.ClientBounds.Width / Units.resolution.X;
-			canvasScale = _graphics.IsFullScreen ? GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height / Units.resolution.Y : Math.Min(heightScale, widthScale);
-			canvasScale = Math.Max(canvasScale, 1f);
+		canvasDif = new Vector2(Window.ClientBounds.Width, Window.ClientBounds.Height) - Units.resolution.ToVector2() * canvasScale;
+		canvasDif.X = MathF.Floor(canvasDif.X / 16f) * 16f;
+		canvasDif.Y = MathF.Floor(canvasDif.Y / 16f) * 16f;
+	}
 
-			canvasDif = new Vector2(Window.ClientBounds.Width, Window.ClientBounds.Height) - Units.resolution.ToVector2() * canvasScale;
-			canvasDif.X = MathF.Floor(canvasDif.X / 16f) * 16f;
-			canvasDif.Y = MathF.Floor(canvasDif.Y / 16f) * 16f;
-		}
+	protected override void Draw(GameTime gameTime)
+	{
+		GraphicsDevice.SetRenderTarget(target);
+		GraphicsDevice.Clear(backgroundColor);
+		//GraphicsDevice.PresentationParameters.BackBufferHeight = 1;
+		
 
-		protected override void Draw(GameTime gameTime)
-		{
-			GraphicsDevice.SetRenderTarget(target);
-			GraphicsDevice.Clear(backgroundColor);
-			//GraphicsDevice.PresentationParameters.BackBufferHeight = 1;
+		base.Draw(gameTime);
+
+		var camPos = Camera.position.PixelUnits();
+		camPos.Y = -camPos.Y;
+
+        var translationMatrix = Matrix.CreateTranslation(new Vector3(-camPos + new Vector2(MapWidth, MapHeight) * .5f, 0f));
+		var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
 			
-
-			base.Draw(gameTime);
-
-			var camPos = Camera.position.PixelUnits();
-			camPos.Y = -camPos.Y;
-
-            var translationMatrix = Matrix.CreateTranslation(new Vector3(-camPos + new Vector2(MapWidth, MapHeight) * .5f, 0f));
-			var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
-				
-            _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
-			SpriteEffects spriteEffect;
+        _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
+		SpriteEffects spriteEffect;
 
 #if DEBUG
-			//Draw units grid
-			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
+		//Draw units grid
+		Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
 #endif
-			//Draw every renderer component according to its position
-			foreach (var renderer in renderers)
-			{
-                Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
+		//Draw every renderer component according to its position
+		foreach (var renderer in renderers)
+		{
+            Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
 
-                //TODO: this flip offset might be a bad idea
-                var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
+            //TODO: this flip offset might be a bad idea
+            var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
 
-				//pos.Y = MathF.Round(pos.Y);
-				//pos.X = MathF.Round(pos.X);
+			//pos.Y = MathF.Round(pos.Y);
+			//pos.X = MathF.Round(pos.X);
 
-				spriteEffect = 0;
-				if (renderer.flipX)
-					spriteEffect |= SpriteEffects.FlipHorizontally;
-				if (!renderer.flipY)
-					spriteEffect |= SpriteEffects.FlipVertically;
-                _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
-			}
+			spriteEffect = 0;
+			if (renderer.flipX)
+				spriteEffect |= SpriteEffects.FlipHorizontally;
+			if (!renderer.flipY)
+				spriteEffect |= SpriteEffects.FlipVertically;
+            _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
+		}
 
 #if !DEBUG
-            _spriteBatch.End();
+        _spriteBatch.End();
 #else
-            //Draw colliders
-            Debug.DrawColliders(_spriteBatch, Collider.Colliders);
+        //Draw colliders
+        Debug.DrawColliders(_spriteBatch, Collider.Colliders);
 
-            //draw camera cursor
-            //_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
+        //draw camera cursor
+        //_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
 
-            //Draw Lines
-            while (Debug.drawCommands.TryPop(out var draw))
-				draw(_spriteBatch);
+        //Draw Lines
+        while (Debug.drawCommands.TryPop(out var draw))
+		draw(_spriteBatch);
 
-			while (Debug.spriteDrawCommands[0].TryPop(out var draw))
+		while (Debug.spriteDrawCommands[0].TryPop(out var draw))
                 draw(_spriteBatch);
 
-            _spriteBatch.End();
+        _spriteBatch.End();
 
-            _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
-            while (Debug.spriteDrawCommands[1].TryPop(out var draw))
-                draw(_spriteBatch);
-            _spriteBatch.End();
+        _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
+        while (Debug.spriteDrawCommands[1].TryPop(out var draw))
+            draw(_spriteBatch);
+        _spriteBatch.End();
 
 #endif
 
 
-			//set rendering back to the back buffer
-			GraphicsDevice.SetRenderTarget(null);
+		//set rendering back to the back buffer
+		GraphicsDevice.SetRenderTarget(null);
 
-			//render target to back buffer
-			_canvasBatch.Begin(samplerState: pointSampler);
-			_canvasBatch.Draw(target, canvasDif * .5f, null, Color.White, 0f, Vector2.Zero, canvasScale, SpriteEffects.None, 0f);
-			_canvasBatch.End();
+		//render target to back buffer
+		_canvasBatch.Begin(samplerState: pointSampler);
+		_canvasBatch.Draw(target, canvasDif * .5f, null, Color.White, 0f, Vector2.Zero, canvasScale, SpriteEffects.None, 0f);
+		_canvasBatch.End();
 
-		}
 	}
 }

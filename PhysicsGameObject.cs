@@ -1,14 +1,9 @@
-﻿using Microsoft.Xna.Framework;
-using System;
-using System.Collections.Generic;
+﻿namespace RetroEngine;
 
-namespace MonoGame.Entity
+public class PhysicsGameObject : GameObject
 {
-	public class PhysicsGameObject : GameObject
+	public PhysicsGameObject(string name) : base(name)
 	{
-		public PhysicsGameObject(string name) : base(name)
-		{
 
-		}
-    }
+	}
 }
