@@ -33,10 +33,9 @@ namespace MonoGame
         void OnCollision(CollisionEventArgs collisionInfo);
 
     }
-    public interface ICollidable
+    public interface ICollidable: IComponent
     {
         IShapeF Shape { get; }
-        Vector2 Position { get; }
         bool IsStatic { get; }
 
     }
