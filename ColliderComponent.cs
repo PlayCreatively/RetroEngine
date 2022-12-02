@@ -34,6 +34,7 @@ public interface ICollidableActor: ICollidable
 }
 public interface ICollidable: IComponent
 {
+    Vector2 Offset { get; set; }
     IShapeF Shape { get; }
     bool IsStatic { get; }
 
@@ -85,7 +86,7 @@ public static class Collider
         IShapeF shapeA = colA.Shape;
         IShapeF shapeB = colB.Shape;
 
-        //TODO #01: find a better way to give shape with world position
+        // TODO #01: find a better way to give shape with world position
         shapeA.Position = colA.Position;
         shapeB.Position = colB.Position;
 
@@ -258,7 +259,7 @@ public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
         else
             gameObject.Position += penVec;
 
-        PhysicsComponent? pc = GameObject.Components.OfType<PhysicsComponent>().FirstOrDefault();
+        PhysicsComponent? pc = GameObject.GetComponent<PhysicsComponent>();
 
         if (pc != null)
         {
@@ -275,7 +276,7 @@ public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
 }
 
 /// <summary>
-/// Simple generic collider that's static by default and does nothing on collision
+/// Simple generic collider that's static by default and does nothing on collision.
 /// </summary>
 /// <typeparam name="T"></typeparam>
 public class ColliderComponent<T> : Component, ICollidable
@@ -284,7 +285,10 @@ public class ColliderComponent<T> : Component, ICollidable
 
     public virtual bool IsStatic => true;
 
-    Vector2 Offset
+    /// <summary>
+    /// Offset of the collider from the GameObject.
+    /// </summary>
+    public Vector2 Offset
     {
         get => shape.Position; 
         set => shape.Position = value;
@@ -297,6 +301,10 @@ public class ColliderComponent<T> : Component, ICollidable
     }
     IShapeF ICollidable.Shape => shape;
 
+    /// <summary>
+    /// World position of the collider.
+    /// <code>GameObject.Position +< Offset </code>
+    /// </summary>
     public override Vector2 Position
     {
         get => gameObject.Position + Offset; 
