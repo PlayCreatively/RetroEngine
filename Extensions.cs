@@ -4,6 +4,7 @@ using MonoGame.Entity;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
 namespace MonoGame
 {
@@ -95,6 +96,8 @@ namespace MonoGame
 		public static Vector2 Bottom<T>(this T hasExtends) where T : IHasExtents, IHasPosition
 			=> hasExtends.Position + new Vector2(0f, hasExtends.Extents.Y);
 
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static T AddComponent<T>(this IGameObject gameObject) where T : IComponent, new()
 		{
 			T newComponent = new();
@@ -102,22 +105,25 @@ namespace MonoGame
 			return newComponent;
 		}
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static internal void AddComponent<T>(this IGameObject gameObject, T component) where T : IComponent
         {
 			component.Initialize(gameObject);
         }
 
-		
-        public static bool GetComponent<T>(this IGameObject gameObject, [NotNullWhen(true)] out T? component) where T : class, IGameComponent, IUpdateable
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool GetComponent<T>(this IGameObject gameObject, [NotNullWhen(true)] out T? component) where T : class, IComponent
+        {
+             return (component = GetComponent<T>(gameObject)) != null;
+        }
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static T? GetComponent<T>(this IGameObject gameObject) where T : class, IComponent
         {
             for (int i = 0, length = gameObject.Components.Count; i < length; i++)
                 if (gameObject.Components[i] is T returnValue)
-                {
-                    component = returnValue;
-                    return true;
-                }
-            component = null;
-            return false;
+                    return returnValue;
+			return null;
         }
 
         public static void AddRequiredComponent<G, T>(this T requiree, out G required) where G : IComponent, new() where T : IComponent, IRequire<G>
