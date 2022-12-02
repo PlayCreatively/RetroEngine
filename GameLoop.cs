@@ -130,7 +130,7 @@ public class GameLoop : Game
 		{
 			DisplayMode curDisplayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
 
-                _graphics.PreferredBackBufferWidth = curDisplayMode.Width;
+            _graphics.PreferredBackBufferWidth = curDisplayMode.Width;
 			_graphics.PreferredBackBufferHeight = curDisplayMode.Height;
                 
         }
