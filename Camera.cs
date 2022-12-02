@@ -8,16 +8,6 @@ public static class Camera
 {
 	public static Vector2 position;
 
-	public readonly static List<ScreenActor> OnScreen = new();
-
-	public static void Update()
-	{
-		foreach (var actor in OnScreen)
-		{
-			//actor.onScreen(PositionOnScreen(actor.renderer));
-		}
-	}
-
 	public enum ScreenPosition
 	{
 		WithinBounds, OnBounds, OutOfBounds
@@ -45,5 +35,3 @@ public static class Camera
 		}
 	}
 }
-
-public record ScreenActor(Renderer renderer, Action<ScreenPosition> onScreen);
