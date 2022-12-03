@@ -18,6 +18,7 @@ public static class Debug
     public static bool DisplayCollisionChecks { get; set; }
     public static bool DisplayIntersections { get; set; }
     public static bool DisplayColliders { get; set; }
+    public static bool DisplayGrid { get; set; }
     public static Color Color;
 	public enum DrawSpace { WorldSpace, CanvasSpace }
 

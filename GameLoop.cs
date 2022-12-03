@@ -185,7 +185,8 @@ public class GameLoop : Game
 
 #if DEBUG
 		//Draw units grid
-		Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
+		if(Debug.DisplayGrid)
+			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
 #endif
 		//Draw every renderer component according to its position
 		foreach (var renderable in renderables)
@@ -205,7 +206,7 @@ public class GameLoop : Game
 
         //Draw Lines
         while (Debug.drawCommands.TryPop(out var draw))
-		draw(_spriteBatch);
+			draw(_spriteBatch);
 
 		while (Debug.spriteDrawCommands[0].TryPop(out var draw))
                 draw(_spriteBatch);
