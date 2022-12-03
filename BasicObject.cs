@@ -5,11 +5,11 @@
 /// </summary>
 public class BasicObject : PhysicsGameObject
 {
-	public Renderer Renderer { get; protected set; }
+	public SpriteRenderer Renderer { get; protected set; }
 
 	public BasicObject(string fileName) : base(fileName)
     {
-		Renderer = this.AddComponent<Renderer>(fileName);
+		Renderer = this.AddComponent<SpriteRenderer>(fileName);
     }
 
     public void SetTexture(string fileName)

@@ -17,61 +17,93 @@ public enum ZIndex
 	foreground = 100,
 }
 
-public static partial class ComponentHelper
+public interface IRenderable
 {
-	public static T AddComponent<T>(this IGameObject gameObject, string textureName) where T: Renderer, IComponent
-	{
-		Renderer rend = new (textureName);
-
-		((IComponent)rend).Initialize(gameObject);
-		return (T)rend;
-	}
+	void Draw(SpriteBatch spriteBatch);
 }
 
-public class Renderer : Component, IHasExtents
+public abstract class Renderer : Component, IRenderable
 {
-	
+	public Vector2 Offset { get; set; }
+
+    /// <summary>
+    /// World position of the <see cref="Renderer"/>.
+    /// <code>GameObject.Position + Offset </code>
+	/// Setting this position will move the <see cref="IGameObject"/> in relation to the Offset.
+    /// </summary>
+    public override Vector2 Position
+    {
+        get => gameObject.Position + Offset;
+        set => gameObject.Position = value - Offset;
+    }
+
+    public abstract void Draw(SpriteBatch spriteBatch);
+
+    protected override void Dispose(bool disposing)
+    {
+        GameLoop.Main.renderables.Remove(this);
+        base.Dispose(disposing);
+    }
+
+    protected override void Start()
+    {
+        if (Enabled)
+            GameLoop.Main.renderables.Add(this);
+    }
+
+    protected override void OnEnabledChanged(object sender, EventArgs args)
+    {
+        if (Enabled)
+            GameLoop.Main.renderables.Add(this);
+        else
+            GameLoop.Main.renderables.Remove(this);
+    }
+}
+
+public static partial class ComponentHelper
+{
+    public static T AddComponent<T>(this IGameObject gameObject, string textureName) where T : SpriteRenderer, IComponent
+    {
+        SpriteRenderer rend = new(textureName);
+
+        ((IComponent)rend).Initialize(gameObject);
+        return (T)rend;
+    }
+}
+
+public class SpriteRenderer : Renderer, IHasExtents
+{
 	public string textureName;
 	public Texture2D texture2D;
 	public bool flipX, flipY;
 	public Color color = Color.White;
-	/// <summary>
-	/// Is not implemented properly!
-	/// </summary>
-	public Vector2 offset = Vector2.Zero;
 	public Vector2 Extents { get; private set; }
 	public Vector2 Scale { get; set; } = Vector2.One;
 
-	public Renderer(string textureName)
+	public SpriteRenderer(string textureName)
 	{
-		SetTexture(textureName);
+        SetTexture(textureName);
+    }
 
-            if (Enabled)
-                GameLoop.Main.renderers.Add(this);
+    public override void Draw(SpriteBatch spriteBatch)
+    {
+        SpriteEffects spriteEffect = 0;
+        if (flipX)
+            spriteEffect |= SpriteEffects.FlipHorizontally;
+        if (!flipY)
+            spriteEffect |= SpriteEffects.FlipVertically;
+        spriteBatch.Draw(texture2D, Position * Units.Unit2Pixel, null, color, 0f, Extents * Units.Unit2Pixel, Scale, spriteEffect, .5f);
+
     }
 
     [MemberNotNull(nameof(textureName), nameof(texture2D))]
     public void SetTexture(string fileName)
 	{
-
 		textureName = fileName;
 		texture2D = GameLoop.Main.Content.Load<Texture2D>("sprites\\"+fileName);
 		Extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
 	}
 
-	protected override void Dispose(bool disposing)
-	{
-		GameLoop.Main.renderers.Remove(this);
-		base.Dispose(disposing);
-
-    }
-
-    protected override void OnEnabledChanged(object sender, EventArgs args)
-	{
-		if (Enabled)
-			GameLoop.Main.renderers.Add(this);
-		else
-			GameLoop.Main.renderers.Remove(this);
-	}
+	
 
 }

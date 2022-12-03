@@ -8,7 +8,7 @@ namespace RetroEngine;
 
 public class GameLoop : Game
 {
-	readonly GraphicsDeviceManager _graphics;
+	public readonly GraphicsDeviceManager _graphics;
 	private SpriteBatch _spriteBatch;
 	private SpriteBatch _canvasBatch;
 	RenderTarget2D target;
@@ -42,7 +42,7 @@ public class GameLoop : Game
 	const int defaultWindowSize = 4;
 	readonly Color backgroundColor;
 
-	internal readonly List<Renderer> renderers = new ();
+	internal readonly List<IRenderable> renderables = new ();
 
 
 	public Action OnStart;
@@ -118,7 +118,7 @@ public class GameLoop : Game
 
 		base.Update(gameTime);
 
-            Collider.CheckCollisions();
+		Collider.CheckCollisions();
 	}
 
 	public void SetFullscreen(bool fullscreen)
@@ -188,29 +188,17 @@ public class GameLoop : Game
 		Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
 #endif
 		//Draw every renderer component according to its position
-		foreach (var renderer in renderers)
+		foreach (var renderable in renderables)
 		{
-            Vector2 boundsExtents = renderer.texture2D.Bounds.Center.ToVector2();
-
-            //TODO: this flip offset might be a bad idea
-            var pos = (renderer.Position + renderer.offset) * Units.Unit2Pixel;
-
-			//pos.Y = MathF.Round(pos.Y);
-			//pos.X = MathF.Round(pos.X);
-
-			spriteEffect = 0;
-			if (renderer.flipX)
-				spriteEffect |= SpriteEffects.FlipHorizontally;
-			if (!renderer.flipY)
-				spriteEffect |= SpriteEffects.FlipVertically;
-            _spriteBatch.Draw(renderer.texture2D, pos, null, renderer.color, 0f, boundsExtents, renderer.Scale, spriteEffect, .5f);
+			renderable.Draw(_spriteBatch);
 		}
 
 #if !DEBUG
         _spriteBatch.End();
 #else
         //Draw colliders
-        Debug.DrawColliders(_spriteBatch, Collider.Colliders);
+		if(Debug.DisplayColliders)
+			Debug.DrawColliders(_spriteBatch, Collider.Colliders);
 
         //draw camera cursor
         //_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));

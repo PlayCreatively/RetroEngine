@@ -13,7 +13,7 @@ public static class Camera
 		WithinBounds, OnBounds, OutOfBounds
 	}
 
-	public static void PositionOnScreen(Renderer renderer, out ScreenPosition xPosition, out ScreenPosition yPosition)
+	public static void PositionOnScreen(SpriteRenderer renderer, out ScreenPosition xPosition, out ScreenPosition yPosition)
 	{
 		Vector2 distanceFromCenter = -position + renderer.Position;
 		Vector2 distFromBounds = distanceFromCenter.Abs() - Units.unitsPerViewport;
