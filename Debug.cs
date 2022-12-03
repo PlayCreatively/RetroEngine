@@ -17,6 +17,7 @@ public static class Debug
 	internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
     public static bool DisplayCollisionChecks { get; set; }
     public static bool DisplayIntersections { get; set; }
+    public static bool DisplayColliders { get; set; }
     public static Color Color;
 	public enum DrawSpace { WorldSpace, CanvasSpace }
 
