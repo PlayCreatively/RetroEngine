@@ -92,7 +92,7 @@ public class SpriteRenderer : Renderer, IHasExtents
             spriteEffect |= SpriteEffects.FlipHorizontally;
         if (!flipY)
             spriteEffect |= SpriteEffects.FlipVertically;
-        spriteBatch.Draw(texture2D, Position * Units.Unit2Pixel, null, color, 0f, Extents * Units.Unit2Pixel, Scale, spriteEffect, .5f);
+        spriteBatch.Draw(texture2D, Position.PixelUnits(), null, color, 0f, Extents.PixelUnits(), Scale, spriteEffect, .5f);
 
     }
 
