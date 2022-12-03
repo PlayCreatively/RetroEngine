@@ -305,12 +305,13 @@ public class ColliderComponent<T> : Component, ICollidable
     IShapeF ICollidable.Shape => shape;
 
     /// <summary>
-    /// World position of the collider.
-    /// <code>GameObject.Position +< Offset </code>
+    /// World position of the <typeparamref name="T"/>.
+    /// <code>GameObject.Position + Offset </code>
     /// </summary>
     public override Vector2 Position
     {
         get => gameObject.Position + Offset; 
+        set => gameObject.Position = value - Offset;
     }
 
 
