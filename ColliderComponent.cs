@@ -141,8 +141,11 @@ public static class Collider
         var intersectingRect = RectangleF.Intersection(rect1, rect2);
 
         //Draw intersecting rectangle
-        var interRectInPixelSpace = new RectangleF((Vector2)intersectingRect.Position * Units.PixelsPerUnit, intersectingRect.Size * Units.PixelsPerUnit);
-        Debug.Custom(sb => sb.DrawRectangle(interRectInPixelSpace, Color.HotPink));
+        if (Debug.DisplayIntersections)
+        {
+            var interRectInPixelSpace = new RectangleF((Vector2)intersectingRect.Position * Units.PixelsPerUnit, intersectingRect.Size * Units.PixelsPerUnit);
+            Debug.Custom(sb => sb.DrawRectangle(interRectInPixelSpace, Color.HotPink));
+        }
 
         Vector2 penetration;
         if (intersectingRect.Width < intersectingRect.Height)
