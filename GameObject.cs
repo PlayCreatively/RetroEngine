@@ -46,7 +46,6 @@ public class GameObject : IGameObject
 	public string Name => name;
 
 	public Vector2 Position { get; set; }
-	public Vector2 Size { get; set; } = Vector2.One;
 
 	readonly List<IComponent> components = new ();
 	public IReadOnlyList<IComponent> Components => components;
