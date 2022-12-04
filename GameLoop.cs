@@ -181,7 +181,6 @@ public class GameLoop : Game
 		var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
 			
         _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
-		SpriteEffects spriteEffect;
 
 #if DEBUG
 		//Draw units grid
