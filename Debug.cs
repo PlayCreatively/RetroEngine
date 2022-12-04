@@ -4,6 +4,7 @@ using MonoGame.Extended;
 using MonoGame.Extended.BitmapFonts;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace RetroEngine;
 
@@ -22,6 +23,7 @@ public static class Debug
     public static Color Color;
 	public enum DrawSpace { WorldSpace, CanvasSpace }
 
+    [Conditional("DEBUG")]
     public static void Draw(string text, Vector2 position, float rotation = 0f, BitmapFont font = default, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
 	{
         if (color == default)
@@ -33,6 +35,8 @@ public static class Debug
 
 		spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position, color, rotation, Vector2.Zero, scale, spriteEffect, layerDepth));
 	}
+
+    [Conditional("DEBUG")]
     public static void Draw(Texture2D texture, Vector2 position, float rotation = 0f, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
     {
 		if (color == default)
@@ -42,16 +46,23 @@ public static class Debug
 
 		spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.Draw(texture, position, null, color, rotation, texture.Bounds.Size.ToVector2(), scale, spriteEffect, layerDepth));
     }
+
+    [Conditional("DEBUG")]
     public static void Ray(Vector2 position, Vector2 direction)
 	{
 		drawCommands.Push((sb) => sb.DrawLine(point: position * Units.PixelsPerUnit, length: direction.Length(), angle: (float)Math.Atan2(direction.Y, direction.X) * 180f / MathF.PI, Color.Red));
 	}
-	public static void Line(Vector2 start, Vector2 end)
+
+    [Conditional("DEBUG")]
+    public static void Line(Vector2 start, Vector2 end)
 	{
         drawCommands.Push((sb) => sb.DrawLine(start * Units.PixelsPerUnit, end * Units.PixelsPerUnit, Color.Red));
     }
-	public static void Custom(Action<SpriteBatch> drawCommand) => drawCommands.Push(drawCommand);
 
+    [Conditional("DEBUG")]
+    public static void Custom(Action<SpriteBatch> drawCommand) => drawCommands.Push(drawCommand);
+
+    [Conditional("DEBUG")]
     /// <summary>
     /// Draws physics colliders
     /// </summary>
@@ -70,6 +81,7 @@ public static class Debug
             }
     }
 
+    [Conditional("DEBUG")]
     /// <summary>
     /// Draws grid in world space.
     /// </summary>
