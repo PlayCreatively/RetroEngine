@@ -252,7 +252,7 @@ public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
     public override bool IsStatic => false;
     public event Action<CollisionEventArgs>? OnCollisionEv;
 
-    public void OnCollision(CollisionEventArgs collisionInfo)
+    void ICollidableActor.OnCollision(CollisionEventArgs collisionInfo)
     {
         var penVec = collisionInfo.PenetrationVector;
 
