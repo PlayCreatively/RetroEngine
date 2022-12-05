@@ -7,6 +7,7 @@ public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosi
 {
     IGameObject GameObject { get; }
     internal void Initialize(IGameObject gameObject);
+	void LateUpdate(GameTime gameTime);
 }
 public abstract class Component : GameComponent, IComponent
 {
@@ -26,6 +27,9 @@ public abstract class Component : GameComponent, IComponent
 		Game.Components.Add(this);
 		Start();
 	}
+
+	protected virtual void LateUpdate(GameTime gameTime) { }
+	void IComponent.LateUpdate(GameTime gameTime) => LateUpdate(gameTime);
 
 	protected virtual void Start() { }
 

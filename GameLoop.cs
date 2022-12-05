@@ -49,7 +49,6 @@ public class GameLoop : Game
 
 	public GameLoop(Action onStart, Color? backgroundColor = null): base()
 	{
-		
 		this.OnStart = onStart;
 		Main = this;
 		_graphics = new GraphicsDeviceManager(this);
@@ -119,6 +118,12 @@ public class GameLoop : Game
 		base.Update(gameTime);
 
 		Collider.CheckCollisions();
+
+        // Temporary solution to LateUpdate()
+        for (int i = 0; i < Components.Count; i++)
+			if (Components[i] is IComponent component)
+				component.LateUpdate(gameTime);
+
 	}
 
 	public void SetFullscreen(bool fullscreen)
