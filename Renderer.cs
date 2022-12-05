@@ -25,6 +25,7 @@ public interface IRenderable
 public abstract class Renderer : Component, IRenderable
 {
 	public Vector2 Offset { get; set; }
+    public Color color = Color.White;
 
     /// <summary>
     /// World position of the <see cref="Renderer"/>.
@@ -76,7 +77,6 @@ public class SpriteRenderer : Renderer, IHasExtents
 	public string textureName;
 	public Texture2D texture2D;
 	public bool flipX, flipY;
-	public Color color = Color.White;
 	public Vector2 Extents { get; private set; }
 	public Vector2 Scale { get; set; } = Vector2.One;
 
