@@ -15,47 +15,47 @@ public static class Debug
     //    VertexColorEnabled = true,
     //};
     internal static Stack<Action<SpriteBatch>> drawCommands = new();
-	internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] {new(), new()};
+    internal static Stack<Action<SpriteBatch>>[] spriteDrawCommands = new Stack<Action<SpriteBatch>>[2] { new(), new() };
     public static bool DisplayCollisionChecks { get; set; }
     public static bool DisplayIntersections { get; set; }
     public static bool DisplayColliders { get; set; }
     public static bool DisplayGrid { get; set; }
     public static Color Color;
-	public enum DrawSpace { WorldSpace, CanvasSpace }
+    public enum DrawSpace { WorldSpace, CanvasSpace }
 
     [Conditional("DEBUG")]
     public static void Draw(string text, Vector2 position, float rotation = 0f, BitmapFont font = default, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
-	{
+    {
         if (color == default)
             color = Color.White;
         if (scale == default)
             scale = Vector2.One;
-		if(font == default)
+        if (font == default)
             font = GameLoop.Main.Content.Load<BitmapFont>("font");
 
-		spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position, color, rotation, Vector2.Zero, scale, spriteEffect, layerDepth));
-	}
+        spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position, color, rotation, Vector2.Zero, scale, spriteEffect, layerDepth));
+    }
 
     [Conditional("DEBUG")]
     public static void Draw(Texture2D texture, Vector2 position, float rotation = 0f, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
     {
-		if (color == default)
-			color = Color.White;
-		if (scale == default)
-			scale = Vector2.One;
+        if (color == default)
+            color = Color.White;
+        if (scale == default)
+            scale = Vector2.One;
 
-		spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.Draw(texture, position, null, color, rotation, texture.Bounds.Size.ToVector2(), scale, spriteEffect, layerDepth));
+        spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.Draw(texture, position, null, color, rotation, texture.Bounds.Size.ToVector2(), scale, spriteEffect, layerDepth));
     }
 
     [Conditional("DEBUG")]
     public static void Ray(Vector2 position, Vector2 direction)
-	{
-		drawCommands.Push((sb) => sb.DrawLine(point: position * Units.PixelsPerUnit, length: direction.Length(), angle: (float)Math.Atan2(direction.Y, direction.X) * 180f / MathF.PI, Color.Red));
-	}
+    {
+        drawCommands.Push((sb) => sb.DrawLine(point: position * Units.PixelsPerUnit, length: direction.Length() * Units.PixelsPerUnit, angle: (float)Math.Atan2(direction.Y, direction.X), Color.Red));
+    }
 
     [Conditional("DEBUG")]
     public static void Line(Vector2 start, Vector2 end)
-	{
+    {
         drawCommands.Push((sb) => sb.DrawLine(start * Units.PixelsPerUnit, end * Units.PixelsPerUnit, Color.Red));
     }
 
@@ -86,7 +86,7 @@ public static class Debug
     /// Draws grid in world space.
     /// </summary>
 	internal static void DrawGrid(in SpriteBatch spriteBatch, int mapWidth, int mapHeight, Color color, int pixelsPerUnits)
-	{
+    {
         int halfWidth = mapWidth / 2;
         int halfHeight = mapHeight / 2;
 
