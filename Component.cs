@@ -31,7 +31,7 @@ public abstract class Component : IComponent
 
     private int _updateOrder;
 
-    public Game Game { get; private set; }
+    public GameLoop Game { get; private set; }
 
     /// <summary>
     /// Determines if the component gets updated.
@@ -40,7 +40,7 @@ public abstract class Component : IComponent
     /// </summary>
     public bool Enabled
     {
-        get => GameObject.Enabled && _enabled;
+        get => _enabled && GameObject.Enabled;
         // DILEMMA: should OnEnabledChanged be fired if GameObject.Enabled is false?
         set
         {
@@ -72,7 +72,7 @@ public abstract class Component : IComponent
 
     public event EventHandler<EventArgs>? UpdateOrderChanged;
 
-    public Component(Game game)
+    public Component(GameLoop game)
     {
         Game = game;
     }

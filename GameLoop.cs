@@ -13,6 +13,7 @@ public class GameLoop : Game
 	private SpriteBatch _canvasBatch;
 	RenderTarget2D target;
 
+	public SpriteBatch SpriteBatch => _spriteBatch;
 	public static GameLoop Main { get; private set; }
 
 	//960x540
@@ -42,7 +43,7 @@ public class GameLoop : Game
 	const int defaultWindowSize = 4;
 	readonly Color backgroundColor;
 
-	internal readonly List<IRenderable> renderables = new ();
+	internal readonly List<IDrawable> renderables = new ();
 
 
 	public Action OnStart;
@@ -177,7 +178,6 @@ public class GameLoop : Game
 		//GraphicsDevice.PresentationParameters.BackBufferHeight = 1;
 		
 
-		base.Draw(gameTime);
 
 		var camPos = Camera.position.PixelUnits();
 		camPos.Y = -camPos.Y;
@@ -195,7 +195,8 @@ public class GameLoop : Game
 		//Draw every renderer component according to its position
 		foreach (var renderable in renderables)
 		{
-			renderable.Draw(_spriteBatch);
+			if(renderable.Visible)
+				renderable.Draw(gameTime);
 		}
 
 #if !DEBUG

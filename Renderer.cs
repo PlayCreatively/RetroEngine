@@ -17,15 +17,12 @@ public enum ZIndex
 	foreground = 100,
 }
 
-public interface IRenderable
-{
-	void Draw(SpriteBatch spriteBatch);
-}
-
-public abstract class Renderer : Component, IRenderable
+public abstract class Renderer : Component, IDrawable
 {
 	public Vector2 Offset { get; set; }
     public Color color = Color.White;
+    public GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
+    public SpriteBatch SpriteBatch => Game.SpriteBatch;
 
     /// <summary>
     /// World position of the <see cref="Renderer"/>.
@@ -38,26 +35,85 @@ public abstract class Renderer : Component, IRenderable
         set => base.Position = value - Offset;
     }
 
-    public abstract void Draw(SpriteBatch spriteBatch);
+    private bool _initialized;
 
-    protected override void Dispose(bool disposing)
+    private bool _disposed;
+
+    private int _drawOrder;
+
+    private bool _visible = true;
+
+    public int DrawOrder
     {
-        GameLoop.Main.renderables.Remove(this);
-        base.Dispose(disposing);
+        get => _drawOrder;
+        set
+        {
+            if (_drawOrder != value)
+            {
+                _drawOrder = value;
+                OnDrawOrderChanged(this, EventArgs.Empty);
+            }
+        }
     }
+
+    /// <summary>
+    /// If is visible or not. 
+    /// <br/>
+    /// NB! Not visible if <see cref="Component.Enabled"/> is false
+    /// </summary>
+    public bool Visible
+    {
+        get => _visible && Enabled;
+        set
+        {
+            if (_visible != value)
+            {
+                _visible = value;
+                OnVisibleChanged(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public event EventHandler<EventArgs>? DrawOrderChanged;
+
+    public event EventHandler<EventArgs>? VisibleChanged;
 
     protected override void Initialize()
     {
-        if (Enabled)
+        if (!_initialized)
+        {
+            _initialized = true;
+            LoadContent();
+
             GameLoop.Main.renderables.Add(this);
+        }
     }
 
-    protected override void OnEnabledChanged(object sender, EventArgs args)
+    protected override void Dispose(bool disposing)
     {
-        if (Enabled)
-            GameLoop.Main.renderables.Add(this);
-        else
+        if (!_disposed)
+        {
+            _disposed = true;
+            UnloadContent();
+
             GameLoop.Main.renderables.Remove(this);
+        }
+    }
+
+    protected virtual void LoadContent() { }
+
+    protected virtual void UnloadContent() { }
+
+    public abstract void Draw(GameTime gameTime);
+
+    protected virtual void OnVisibleChanged(object sender, EventArgs args)
+    {
+        VisibleChanged?.Invoke(sender, args);
+    }
+
+    protected virtual void OnDrawOrderChanged(object sender, EventArgs args)
+    {
+        DrawOrderChanged?.Invoke(sender, args);
     }
 }
 
@@ -85,14 +141,14 @@ public class SpriteRenderer : Renderer, IHasExtents
         SetTexture(textureName);
     }
 
-    public override void Draw(SpriteBatch spriteBatch)
+    public override void Draw(GameTime gameTime)
     {
         SpriteEffects spriteEffect = 0;
         if (flipX)
             spriteEffect |= SpriteEffects.FlipHorizontally;
         if (!flipY)
             spriteEffect |= SpriteEffects.FlipVertically;
-        spriteBatch.Draw(texture2D, (Position-Offset).PixelUnits(), null, color, 0f, Extents.PixelUnits() + Offset, Scale, spriteEffect, .5f);
+        SpriteBatch.Draw(texture2D, (Position-Offset).PixelUnits(), null, color, 0f, Extents.PixelUnits() + Offset, Scale, spriteEffect, .5f);
 
     }
 
