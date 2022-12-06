@@ -46,7 +46,7 @@ public abstract class Renderer : Component, IRenderable
         base.Dispose(disposing);
     }
 
-    protected override void Start()
+    protected override void Initialize()
     {
         if (Enabled)
             GameLoop.Main.renderables.Add(this);

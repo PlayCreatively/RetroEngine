@@ -1,43 +1,121 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace RetroEngine;
 
-public interface IComponent : IGameComponent, IUpdateable, IDisposable, IHasPosition
+public interface IComponent : IGameComponent, IUpdateable, ILateUpdateable, IDisposable, IHasPosition
 {
     IGameObject GameObject { get; }
-    internal void Initialize(IGameObject gameObject);
-	void LateUpdate(GameTime gameTime);
+    void Initialize(IGameObject gameObject);
 }
-public abstract class Component : GameComponent, IComponent
+
+public interface ILateUpdateable: IUpdateable
 {
-	internal IGameObject gameObject;
-	public virtual IGameObject GameObject => gameObject;
+    void LateUpdate(GameTime gameTime);
+}
+
+public abstract class Component : IComponent
+{
+    [DisallowNull]
+	internal IGameObject? gameObject;
+	public virtual IGameObject GameObject => gameObject!;
 
 	public virtual Vector2 Position
 	{
-		get => gameObject.Position;
-		set => gameObject.Position = value;
+		get => GameObject.Position;
+		set => GameObject.Position = value;
 	}
 
-	void IComponent.Initialize(IGameObject gameObject)
-	{
-		this.gameObject = gameObject;
-		gameObject.ComponentsIn.Add(this);
-		Game.Components.Add(this);
-		Start();
-	}
+    private bool _enabled = true;
 
-	protected virtual void LateUpdate(GameTime gameTime) { }
-	void IComponent.LateUpdate(GameTime gameTime) => LateUpdate(gameTime);
+    private int _updateOrder;
 
-	protected virtual void Start() { }
+    public Game Game { get; private set; }
 
-	protected override void Dispose(bool disposing)
-	{
-		Game.Components.Remove(this);
-	}
+    /// <summary>
+    /// Determines if the component gets updated.
+    /// <br/>
+    /// NB! Component is disabled if <see cref="GameObject.Enabled"/> is.
+    /// </summary>
+    public bool Enabled
+    {
+        get => GameObject.Enabled && _enabled;
+        // DILEMMA: should OnEnabledChanged be fired if GameObject.Enabled is false?
+        set
+        {
+            if (_enabled != value)
+            {
+                _enabled = value;
+                OnEnabledChanged(this, EventArgs.Empty);
+            }
+        }
+    }
 
+    public int UpdateOrder
+    {
+        get
+        {
+            return _updateOrder;
+        }
+        set
+        {
+            if (_updateOrder != value)
+            {
+                _updateOrder = value;
+                OnUpdateOrderChanged(this, EventArgs.Empty);
+            }
+        }
+    }
 
-	public Component() : base(GameLoop.Main) { }
+    public event EventHandler<EventArgs>? EnabledChanged;
+
+    public event EventHandler<EventArgs>? UpdateOrderChanged;
+
+    public Component(Game game)
+    {
+        Game = game;
+    }
+	public Component() : this(GameLoop.Main) { }
+
+    ~Component()
+    {
+        Dispose(disposing: false);
+    }
+
+    void IGameComponent.Initialize() => Initialize();
+    protected virtual void Initialize() { }
+
+    void IComponent.Initialize(IGameObject gameObject)
+    {
+        this.gameObject = gameObject;
+        gameObject.ComponentsIn.Add(this);
+        Game.Components.Add(this);
+        Initialize();
+    }
+
+    void IUpdateable.Update(GameTime gameTime) => Update(gameTime);
+    protected virtual void Update(GameTime gameTime) { }
+
+    void ILateUpdateable.LateUpdate(GameTime gameTime) => LateUpdate(gameTime);
+    protected virtual void LateUpdate(GameTime gameTime) { }
+
+    protected virtual void OnUpdateOrderChanged(object sender, EventArgs args)
+    {
+        UpdateOrderChanged?.Invoke(sender, args);
+    }
+
+    protected virtual void OnEnabledChanged(object sender, EventArgs args)
+    {
+        EnabledChanged?.Invoke(sender, args);
+    }
+
+    protected virtual void Dispose(bool disposing) { }
+
+    public void Dispose()
+    {
+        Dispose(disposing: true);
+        Game.Components.Remove(this);
+        GC.SuppressFinalize(this);
+    }
 }

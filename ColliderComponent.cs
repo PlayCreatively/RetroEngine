@@ -315,7 +315,7 @@ public class ColliderComponent<T> : Component, ICollidable
     }
 
 
-    protected override void Start()
+    protected override void Initialize()
     {
         Collider.AddToSimulation(this);
     }

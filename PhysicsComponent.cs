@@ -13,12 +13,12 @@ public class PhysicsComponent : Component
         set => _gravity = Math.Clamp(value, 0f, 1f);
     }
 
-    protected override void Start()
+    protected override void Initialize()
     {
         UpdateOrder = 100;
     }
 
-    public override void Update(GameTime gameTime)
+    protected override void Update(GameTime gameTime)
     {
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
         //update velocity
