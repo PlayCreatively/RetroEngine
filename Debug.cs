@@ -71,13 +71,15 @@ public static class Debug
         foreach (var collider in colliders)
             if (collider.Shape is BoundingRectangle rectangle)
             {
+                var color = collider.IsTrigger ? Color.Green : collider.IsStatic ? Color.Red : Color.Orange;
                 var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
-                spriteBatch.DrawRectangle(rectangleInPixelSpace, collider.IsStatic ? Color.Red : Color.Orange);
+                spriteBatch.DrawRectangle(rectangleInPixelSpace, color);
             }
             else if (collider.Shape is CircleF circle)
             {
+                var color = collider.IsTrigger ? Color.Green : collider.IsStatic ? Color.Red : Color.Orange;
                 var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
-                spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), collider.IsStatic ? Color.Red : Color.Orange);
+                spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), color);
             }
     }
 

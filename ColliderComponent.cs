@@ -28,12 +28,14 @@ public class CollisionEventArgs : EventArgs
 /// </summary>
 public interface ICollidableActor: ICollidable
 {
+    void SetTrigger(bool isTrigger);
     event Action<CollisionEventArgs>? OnCollisionEv;
     void OnCollision(CollisionEventArgs collisionInfo);
-
 }
+
 public interface ICollidable: IComponent
 {
+    bool IsTrigger { get; }
     Vector2 Offset { get; set; }
     IShapeF Shape { get; }
     bool IsStatic { get; }
@@ -60,6 +62,9 @@ public static class Collider
         for (int i = 0; i < Colliders.Count; i++)
             for (int o = i+1; o < Colliders.Count; o++)
             {
+                // Skip collision check if one is trigger and other static
+                if ((Colliders[i].IsStatic && Colliders[o].IsTrigger) || (Colliders[i].IsTrigger && Colliders[o].IsStatic))
+                    continue;
                 // Skip collision check if both are static
                 if (Colliders[i].IsStatic && Colliders[o].IsStatic)
                     continue;
@@ -249,11 +254,20 @@ public static class Collider
 public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
     where T : struct, IShapeF
 {
+    bool isTrigger;
+    public override bool IsTrigger => isTrigger;
+    public void SetTrigger(bool isTrigger) => this.isTrigger = isTrigger;
     public override bool IsStatic => false;
     public event Action<CollisionEventArgs>? OnCollisionEv;
 
     void ICollidableActor.OnCollision(CollisionEventArgs collisionInfo)
     {
+        if (IsTrigger || collisionInfo.Other.IsTrigger)
+        {
+            OnCollisionEv?.Invoke(collisionInfo);
+            return;
+        }
+
         var penVec = collisionInfo.PenetrationVector;
 
         //if both objects are not static: displace each object by half the PenetrationVector.
@@ -285,7 +299,7 @@ public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
 public class ColliderComponent<T> : Component, ICollidable
     where T : struct, IShapeF
 {
-
+    public virtual bool IsTrigger => false;
     public virtual bool IsStatic => true;
 
     /// <summary>
