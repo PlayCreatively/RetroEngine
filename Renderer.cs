@@ -34,8 +34,8 @@ public abstract class Renderer : Component, IRenderable
     /// </summary>
     public override Vector2 Position
     {
-        get => gameObject.Position + Offset;
-        set => gameObject.Position = value - Offset;
+        get => base.Position + Offset;
+        set => base.Position = value - Offset;
     }
 
     public abstract void Draw(SpriteBatch spriteBatch);

@@ -26,16 +26,21 @@ public interface IInitialize
 	void Initialize();
 }
 public interface IHasPosition: IMovable { }
+public interface IHasParent
+{
+	Vector2 LocalPosition { get; set; }
+	IGameObject? Parent { get; }
+}
 
-public interface IGameObject : IHasPosition, IDisposable
+public interface IGameObject : IHasPosition, IHasParent, IDisposable
 {
 	string Name { get; }
+	bool Enabled { get; set; }
 	IReadOnlyList<IComponent> Components { get; }
 	/// <summary>
 	/// Internal list of components
 	/// </summary>
     internal List<IComponent> ComponentsIn { get; }
-    internal void Update();
 
 }
 
@@ -45,16 +50,26 @@ public class GameObject : IGameObject
 	readonly string name;
 	public string Name => name;
 
-	public Vector2 Position { get; set; }
+	/// <summary>
+	/// Overrides containing <see cref="Component"/>s' enabled state.
+	/// </summary>
+	public bool Enabled { get; set; } = true;
+
+    public IGameObject? Parent { get; set; }
+
+	/// <summary>
+	/// Gets position relative to its parent; world position if no parent.
+	/// </summary>
+	public Vector2 LocalPosition { get; set; }
+	public Vector2 Position
+	{
+		get => Parent == null ? LocalPosition : Parent.Position + LocalPosition;
+		set => LocalPosition = Parent == null ? value : value - Parent.Position;
+	}
 
 	readonly List<IComponent> components = new ();
 	public IReadOnlyList<IComponent> Components => components;
 	List<IComponent> IGameObject.ComponentsIn => components;
-
-	void IGameObject.Update()
-	{
-
-	}
 
     public override string ToString() => name;
 
