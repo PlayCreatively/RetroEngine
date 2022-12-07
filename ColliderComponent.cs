@@ -272,9 +272,9 @@ public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
 
         //if both objects are not static: displace each object by half the PenetrationVector.
         if (!IsStatic && !collisionInfo.Other.IsStatic)
-            gameObject.Position += penVec * .5f;
+            GameObject.Position += penVec * .5f;
         else
-            gameObject.Position += penVec;
+            GameObject.Position += penVec;
 
         PhysicsComponent? pc = GameObject.GetComponent<PhysicsComponent>();
 
@@ -324,8 +324,8 @@ public class ColliderComponent<T> : Component, ICollidable
     /// </summary>
     public override Vector2 Position
     {
-        get => gameObject.Position + Offset; 
-        set => gameObject.Position = value - Offset;
+        get => GameObject.Position + Offset; 
+        set => GameObject.Position = value - Offset;
     }
 
 
