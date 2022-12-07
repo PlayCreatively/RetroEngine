@@ -254,7 +254,11 @@ public static class Collider
     #endregion
 }
 
-public class ColliderActorComponent<T> : ColliderComponent<T>, ICollidableActor
+/// <summary>
+/// A collider that gets notified about its collision, and can therefore react to it.
+/// </summary>
+/// <typeparam name="T"></typeparam>
+public class ReactiveCollider<T> : ColliderComponent<T>, ICollidableActor
     where T : struct, IShapeF
 {
     bool isTrigger;
