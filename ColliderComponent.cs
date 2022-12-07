@@ -62,6 +62,9 @@ public static class Collider
         for (int i = 0; i < Colliders.Count; i++)
             for (int o = i+1; o < Colliders.Count; o++)
             {
+                // Skip collision check if either is disabled
+                if (!Colliders[i].Enabled || !Colliders[i].Enabled)
+                    continue;
                 // Skip collision check if one is trigger and other static
                 if ((Colliders[i].IsStatic && Colliders[o].IsTrigger) || (Colliders[i].IsTrigger && Colliders[o].IsStatic))
                     continue;
