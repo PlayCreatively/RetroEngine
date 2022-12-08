@@ -10,6 +10,14 @@ namespace RetroEngine;
 public static class Extensions
 {
 
+    /// <summary>
+    /// See if <typeparamref name="T"/> is in <paramref name="layer"/>.
+    /// </summary>
+    public static bool IsInLayer<T>(this T hasLayerFlag, int layer) where T: IHasLayerFlag
+    {
+        return (1 >> (int)layer & hasLayerFlag.LayerFlag) != 0;
+    }
+
     public static bool Intersects<T>(this T collidable, T other) where T : ICollidable
     {
         //setting the (hopefully) copied shape struct's position to be in object space

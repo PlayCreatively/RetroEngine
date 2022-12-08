@@ -33,7 +33,18 @@ public interface ICollidableActor: ICollidable
     void OnCollision(CollisionEventArgs collisionInfo);
 }
 
-public interface ICollidable: IComponent
+public interface IHasLayerFlag
+{
+    int LayerFlag { get; set; }
+    bool HasLayer => LayerFlag != 0;
+}
+public interface IMaskable
+{
+    int Mask { get; }
+    bool HasMask => Mask != int.MaxValue;
+}
+
+public interface ICollidable: IComponent, IHasLayerFlag, IMaskable
 {
     bool IsTrigger { get; }
     Vector2 Offset { get; set; }
@@ -70,6 +81,10 @@ public static class Collider
                     continue;
                 // Skip collision check if both are static
                 if (Colliders[i].IsStatic && Colliders[o].IsStatic)
+                    continue;
+
+                // Skip collision check if either can not collide with the other
+                if (!Colliders[i].CanCollide(Colliders[o].LayerFlag) || !Colliders[o].CanCollide(Colliders[i].LayerFlag))
                     continue;
 
                 bool intersects = Colliders[i].Intersects(Colliders[o]);
@@ -309,12 +324,27 @@ public class ColliderComponent<T> : Component, ICollidable
     public virtual bool IsTrigger => false;
     public virtual bool IsStatic => true;
 
+    public virtual int LayerFlag
+    {
+        get => GameObject.LayerFlag;
+        set => GameObject.LayerFlag = value;
+    }
+
+    public bool HasLayer => LayerFlag != 0;
+    public bool HasCustomMask => CustomMask != int.MaxValue;
+
+    public virtual int CustomMask { get; set; } = int.MaxValue;
+   public virtual int Mask
+    {
+        get => HasCustomMask ? CustomMask : HasLayer ? Physics.GetLayerFlagMask(LayerFlag) : int.MaxValue;
+    }
+
     /// <summary>
     /// Offset of the collider from the GameObject.
     /// </summary>
     public Vector2 Offset
     {
-        get => shape.Position; 
+        get => shape.Position;
         set => shape.Position = value;
     }
     private T shape;

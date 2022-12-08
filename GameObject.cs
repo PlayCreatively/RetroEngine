@@ -32,7 +32,7 @@ public interface IHasParent
 	IGameObject? Parent { get; }
 }
 
-public interface IGameObject : IHasPosition, IHasParent, IDisposable
+public interface IGameObject : IHasPosition, IHasParent, IHasLayerFlag, IDisposable
 {
 	string Name { get; }
 	bool Enabled { get; set; }
@@ -56,6 +56,8 @@ public class GameObject : IGameObject
 	public bool Enabled { get; set; } = true;
 
     public IGameObject? Parent { get; set; }
+
+	public int LayerFlag { get; set; }
 
 	/// <summary>
 	/// Gets position relative to its parent; world position if no parent.
