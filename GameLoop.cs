@@ -122,7 +122,7 @@ public class GameLoop : Game
 
         // Temporary solution to LateUpdate()
         for (int i = 0; i < Components.Count; i++)
-			if (Components[i] is IComponent component)
+			if (Components[i] is IComponent component && component.Enabled)
 				component.LateUpdate(gameTime);
 
 	}
