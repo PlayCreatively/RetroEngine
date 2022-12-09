@@ -108,6 +108,13 @@ public class GameLoop : Game
 	static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
 	protected override void Update(GameTime gameTime)
 	{
+		// Suspend game when not focused
+		if (!IsActive)
+		{
+			SuppressDraw();
+			return;
+		}
+
 		Time.gameTime = gameTime;
 		Time.deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
