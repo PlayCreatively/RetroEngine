@@ -55,21 +55,22 @@ public interface ICollidable: IComponent, IHasLayerFlag, IMaskable
 
 public static class Collider
 {
-    internal static readonly List<ICollidable> Colliders = new(4);
+    internal static readonly List<ICollidable> colliders = new(4);
+    public static IReadOnlyList<ICollidable> Colliders => colliders;
 
     public static void AddToSimulation(ICollidable collidable)
     {
-        Colliders.Add(collidable);
+        colliders.Add(collidable);
     }
 
     public static void RemoveFromSimulation(ICollidable collidable)
     {
-        Colliders.Remove(collidable);
+        colliders.Remove(collidable);
     }
 
     internal static void CheckCollisions()
     {
-        var Colliders = Collider.Colliders;
+        var Colliders = Collider.colliders;
         for (int i = 0; i < Colliders.Count; i++)
             for (int o = i+1; o < Colliders.Count; o++)
             {
@@ -334,7 +335,7 @@ public class ColliderComponent<T> : Component, ICollidable
     public bool HasCustomMask => CustomMask != int.MaxValue;
 
     public virtual int CustomMask { get; set; } = int.MaxValue;
-   public virtual int Mask
+    public virtual int Mask
     {
         get => HasCustomMask ? CustomMask : HasLayer ? Physics.GetLayerFlagMask(LayerFlag) : int.MaxValue;
     }
