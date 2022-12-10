@@ -49,6 +49,18 @@ public interface ICollidable: IComponent, IHasLayerFlag, IMaskable
     bool IsTrigger { get; }
     Vector2 Offset { get; set; }
     IShapeF Shape { get; }
+    /// <summary>
+    /// Shape in world coordinates.
+    /// </summary>
+    IShapeF WorldShape
+    {
+        get
+        {
+            IShapeF newShape = Shape;
+            newShape.Position = Position;
+            return newShape;
+        }
+    }
     bool IsStatic { get; }
 
 }
