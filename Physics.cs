@@ -65,7 +65,7 @@ public static class Physics
 				mask |= LayerMask[i];
 			}
 
-            layerFlagCheck = layerFlagCheck >> 1;
+            layerFlagCheck >>= 1;
 			i++;
 		}
 
