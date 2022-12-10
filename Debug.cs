@@ -90,7 +90,11 @@ public static class Debug
                 color = DrawColor.collider;
 
             if (!collider.Enabled)
-                color = new Color(color*.5f, 1f);
+            {
+                HslColor hslColor = color.ToHsl();
+                hslColor = new HslColor(hslColor.H, hslColor.S * .3f, hslColor.L);
+                color = hslColor.ToRgb();
+            }
 
             if (collider.Shape is BoundingRectangle rectangle)
             {
