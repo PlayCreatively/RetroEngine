@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using MonoGame.Extended;
 using System;
 using System.Linq;
 
@@ -24,6 +25,25 @@ public static class Physics
     }
     public static int GetMask(int layer) => LayerMask[layer];
     public static int SetMask(int layer, int mask) => LayerMask[layer] = mask;
+
+	public static bool Intersects<T>(this T shape) where T : struct, IShapeF
+	{
+		for (int i = 0; i < Collider.colliders.Count; i++)
+			if(Collider.colliders[i].WorldShape.Intersects(shape))
+					return true;
+		return false;
+	}
+
+	public static bool Intersects<T>(this T shape, int mask) where T : struct, IShapeF
+	{
+		for (int i = 0; i < Collider.colliders.Count; i++)
+		{
+			if ((Collider.colliders[i].LayerFlag & mask) != 0)
+				if(Collider.colliders[i].WorldShape.Intersects(shape))
+					return true;
+        }
+		return false;
+	}
 
 	/// <summary>
 	/// Gets a greedy mask for all of the flagged layers.
