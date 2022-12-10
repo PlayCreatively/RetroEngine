@@ -32,11 +32,19 @@ public interface IHasParent
 	IGameObject? Parent { get; }
 }
 
+public interface IEnableable
+{
+    bool Enabled { get; set; }
+	event EventHandler<EventArgs> EnabledChanged;
+}
+
 public interface IGameObject : IHasPosition, IHasParent, IHasLayerFlag, IDisposable
 {
 	string Name { get; }
 	bool Enabled { get; set; }
-	IReadOnlyList<IComponent> Components { get; }
+	event EventHandler<EventArgs> EnabledChanged;
+
+    IReadOnlyList<IComponent> Components { get; }
 	/// <summary>
 	/// Internal list of components
 	/// </summary>
@@ -53,9 +61,46 @@ public class GameObject : IGameObject
 	/// <summary>
 	/// Overrides containing <see cref="Component"/>s' enabled state.
 	/// </summary>
-	public bool Enabled { get; set; } = true;
+	public virtual bool Enabled
+	{
+		get => Parent != null ? (Parent.Enabled && _enabled) : _enabled;
+		set
+		{
+			if(value != _enabled)
+			{
+				_enabled = value;
+				EnabledChanged?.Invoke(this, EventArgs.Empty);
+			}
+		}
+	}
+	bool _enabled = true;
+	void OnParentEnableChanged(object? sender, EventArgs args)
+	{
+		if(_enabled)
+			EnabledChanged?.Invoke(sender, args);
+	}
 
-    public IGameObject? Parent { get; set; }
+    public event EventHandler<EventArgs> EnabledChanged;
+
+	IGameObject? _parent;
+    public IGameObject? Parent
+	{
+		get => _parent;
+		set
+		{
+			if(value != null)
+			{
+				_parent = value;
+				_parent.EnabledChanged += OnParentEnableChanged;
+			}
+			else if(_parent != null)
+			{
+                _parent.EnabledChanged -= OnParentEnableChanged;
+				_parent = null;
+			}
+
+        }
+    }
 
 	public int LayerFlag { get; set; }
 
@@ -77,7 +122,7 @@ public class GameObject : IGameObject
 
     public virtual void Dispose()
     {
-		
+		Parent = null;
 		GC.SuppressFinalize(this);
     }
 

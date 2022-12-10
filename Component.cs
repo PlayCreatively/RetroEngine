@@ -41,13 +41,13 @@ public abstract class Component : IComponent
     public bool Enabled
     {
         get => _enabled && GameObject.Enabled;
-        // DILEMMA: should OnEnabledChanged be fired if GameObject.Enabled is false?
         set
         {
             if (_enabled != value)
             {
                 _enabled = value;
-                OnEnabledChanged(this, EventArgs.Empty);
+                if(GameObject.Enabled)
+                    OnEnabledChanged(this, EventArgs.Empty);
             }
         }
     }
@@ -72,6 +72,12 @@ public abstract class Component : IComponent
 
     public event EventHandler<EventArgs>? UpdateOrderChanged;
 
+    void OnGameObjectEnableChanged(object? sender, EventArgs args)
+    {
+        if (_enabled)
+            EnabledChanged?.Invoke(sender, args);
+    }
+
     public Component(GameLoop game)
     {
         Game = game;
@@ -91,6 +97,7 @@ public abstract class Component : IComponent
         this.gameObject = gameObject;
         gameObject.ComponentsIn.Add(this);
         Game.Components.Add(this);
+        gameObject.EnabledChanged += OnGameObjectEnableChanged;
         Initialize();
     }
 
@@ -115,6 +122,9 @@ public abstract class Component : IComponent
     public void Dispose()
     {
         Dispose(disposing: true);
+        gameObject!.EnabledChanged -= OnGameObjectEnableChanged;
+        gameObject.ComponentsIn.Remove(this);
+        gameObject = null!;
         Game.Components.Remove(this);
         GC.SuppressFinalize(this);
     }
