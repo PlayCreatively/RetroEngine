@@ -62,26 +62,48 @@ public static class Debug
     [Conditional("DEBUG")]
     public static void Custom(Action<SpriteBatch> drawCommand) => drawCommands.Push(drawCommand);
 
+    public static class DrawColor
+    {
+        public static Color
+            collider = Color.Orange,
+            triggerCollider = Color.Green,
+            staticCollider = Color.Red,
+            disabledCollider = collider * .2f;
+
+    }
+
     [Conditional("DEBUG")]
     /// <summary>
     /// Draws physics colliders
     /// </summary>
     internal static void DrawColliders(in SpriteBatch spriteBatch, IEnumerable<ICollidable> colliders)
     {
+        Color color = Color.Pink;
         foreach (var collider in colliders)
-            if(collider.Enabled)
-                if (collider.Shape is BoundingRectangle rectangle)
-                {
-                    var color = collider.IsTrigger ? Color.Green : collider.IsStatic ? Color.Red : Color.Orange;
-                    var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
-                    spriteBatch.DrawRectangle(rectangleInPixelSpace, color);
-                }
-                else if (collider.Shape is CircleF circle)
-                {
-                    var color = collider.IsTrigger ? Color.Green : collider.IsStatic ? Color.Red : Color.Orange;
-                    var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
-                    spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), color);
-                }
+        {
+            
+            if (collider.IsTrigger)
+                color = DrawColor.triggerCollider;
+            else if (collider.IsStatic)
+                color = DrawColor.staticCollider;
+            else
+                color = DrawColor.collider;
+
+            if (!collider.Enabled)
+                color = new Color(color*.5f, 1f);
+
+            if (collider.Shape is BoundingRectangle rectangle)
+            {
+                var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
+                spriteBatch.DrawRectangle(rectangleInPixelSpace, color);
+            }
+            else if (collider.Shape is CircleF circle)
+            {
+                var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
+                spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), color);
+            }
+
+        }
     }
 
     [Conditional("DEBUG")]
