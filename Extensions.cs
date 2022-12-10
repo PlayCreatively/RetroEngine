@@ -15,7 +15,7 @@ public static class Extensions
     /// </summary>
     public static bool IsInLayer<T>(this T hasLayerFlag, int layer) where T: IHasLayerFlag
     {
-        return (1 >> (int)layer & hasLayerFlag.LayerFlag) != 0;
+        return (1 << layer & hasLayerFlag.LayerFlag) != 0;
     }
 
     public static bool Intersects<T>(this T collidable, T other) where T : ICollidable
