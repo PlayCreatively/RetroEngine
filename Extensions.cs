@@ -115,10 +115,25 @@ public static class Extensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static bool TryGetComponent<T>(this IComponent component, [NotNullWhen(true)] out T? outComponent) where T : class
+    {
+        return (outComponent = GetComponent<T>(component.GameObject)) != null;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T? GetComponent<T>(this IGameObject gameObject) where T : class
     {
         for (int i = 0, length = gameObject.Components.Count; i < length; i++)
             if (gameObject.Components[i] is T returnValue)
+                return returnValue;
+        return null;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T? GetComponent<T>(this IComponent component) where T : class
+    {
+        for (int i = 0, length = component.GameObject.Components.Count; i < length; i++)
+            if (component.GameObject.Components[i] is T returnValue)
                 return returnValue;
         return null;
     }
