@@ -109,7 +109,7 @@ public static class Extensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool GetComponent<T>(this IGameObject gameObject, [NotNullWhen(true)] out T? component) where T : class, IComponent
+    public static bool TryGetComponent<T>(this IGameObject gameObject, [NotNullWhen(true)] out T? component) where T : class
     {
         return (component = GetComponent<T>(gameObject)) != null;
     }
