@@ -9,7 +9,7 @@ public class BasicObject : PhysicsGameObject
 {
 	public SpriteRenderer Renderer { get; }
 
-	protected BasicObject(string fileName, ICollidableActor collider) : base(fileName, collider)
+	protected BasicObject(string fileName, IReactableCollidable collider) : base(fileName, collider)
     {
 		Renderer = this.AddComponent<SpriteRenderer>(fileName);
     }

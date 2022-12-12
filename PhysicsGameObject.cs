@@ -3,9 +3,9 @@ namespace RetroEngine;
 
 public class PhysicsGameObject : GameObject
 {
-	public ICollidableActor Collider { get; }
+	public IReactableCollidable Collider { get; }
 	public PhysicsComponent PhysicsComponent { get; }
-	protected PhysicsGameObject(string name, ICollidableActor collider) : base(name)
+	protected PhysicsGameObject(string name, IReactableCollidable collider) : base(name)
 	{
 		collider.Initialize(this);
 		Collider = collider;

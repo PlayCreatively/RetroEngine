@@ -24,9 +24,9 @@ public class CollisionEventArgs : EventArgs
 }
 
 /// <summary>
-/// A collidable that acts on his collisions.
+/// A collider that gets notified about its collision, and can therefore react to it.
 /// </summary>
-public interface ICollidableActor: ICollidable
+public interface IReactableCollidable: ICollidable
 {
     void SetTrigger(bool isTrigger);
     event Action<CollisionEventArgs>? OnCollisionEv;
@@ -128,7 +128,7 @@ public static class Collider
 
         Vector2 penetrationVector = CalculatePenetrationVector(shapeA, shapeB);
 
-        if (!colA.IsStatic && colA is ICollidableActor actorA)
+        if (!colA.IsStatic && colA is IReactableCollidable actorA)
         {
             var collisionInfoA = new CollisionEventArgs()
             {
@@ -138,7 +138,7 @@ public static class Collider
             actorA.OnCollision(collisionInfoA);
         }
 
-        if (!colB.IsStatic && colB is ICollidableActor actorB) 
+        if (!colB.IsStatic && colB is IReactableCollidable actorB) 
         {
             var collisionInfoB = new CollisionEventArgs()
             {
@@ -282,11 +282,9 @@ public static class Collider
     #endregion
 }
 
-/// <summary>
-/// A collider that gets notified about its collision, and can therefore react to it.
-/// </summary>
-/// <typeparam name="T"></typeparam>
-public class ReactiveCollider<T> : ColliderComponent<T>, ICollidableActor
+/// <inheritdoc cref="IReactableCollidable"/>
+/// <typeparam name="T">Type of shape for the collider.</typeparam>
+public class ReactiveCollider<T> : ColliderComponent<T>, IReactableCollidable
     where T : struct, IShapeF
 {
     bool isTrigger;
@@ -295,7 +293,7 @@ public class ReactiveCollider<T> : ColliderComponent<T>, ICollidableActor
     public override bool IsStatic => false;
     public event Action<CollisionEventArgs>? OnCollisionEv;
 
-    void ICollidableActor.OnCollision(CollisionEventArgs collisionInfo)
+    void IReactableCollidable.OnCollision(CollisionEventArgs collisionInfo)
     {
         if (IsTrigger || collisionInfo.Other.IsTrigger)
         {
