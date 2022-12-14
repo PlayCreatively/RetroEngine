@@ -293,6 +293,12 @@ public class ReactiveCollider<T> : ColliderComponent<T>, IReactableCollidable
     public override bool IsStatic => false;
     public event Action<CollisionEventArgs>? OnCollisionEv;
 
+    public ReactiveCollider() : this(default) { }
+    public ReactiveCollider(T shape)
+    {
+        Shape = shape;
+    }
+
     void IReactableCollidable.OnCollision(CollisionEventArgs collisionInfo)
     {
         if (IsTrigger || collisionInfo.Other.IsTrigger)
