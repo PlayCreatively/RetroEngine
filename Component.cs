@@ -6,6 +6,7 @@ namespace RetroEngine;
 
 public interface IComponent : IGameComponent, IUpdateable, ILateUpdateable, IDisposable, IHasPosition
 {
+    bool Enabled { get; set; }
     IGameObject GameObject { get; }
     void Initialize(IGameObject gameObject);
 }
