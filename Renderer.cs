@@ -17,10 +17,19 @@ public enum ZIndex
 	foreground = 100,
 }
 
-public abstract class Renderer : Component, IDrawable
+public interface IRenderer: IDrawable
 {
-	public Vector2 Offset { get; set; }
-    public Color color = Color.White;
+    Color Color { get; set; }
+	Vector2 Offset { get; set; }
+    Vector2 Extents { get; }
+
+}
+
+public abstract class Renderer : Component, IRenderer
+{
+	public virtual Vector2 Offset { get; set; }
+    public virtual Color Color { get; set; } = Color.White;
+    public abstract Vector2 Extents { get; }
     public GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
     public SpriteBatch SpriteBatch => Game.SpriteBatch;
 
@@ -133,7 +142,8 @@ public class SpriteRenderer : Renderer, IHasExtents
 	public string textureName;
 	public Texture2D texture2D;
 	public bool flipX, flipY;
-	public Vector2 Extents { get; private set; }
+    Vector2 extents;
+    public override Vector2 Extents => extents;
 	public Vector2 Scale { get; set; } = Vector2.One;
 
 	public SpriteRenderer(string textureName)
@@ -148,7 +158,7 @@ public class SpriteRenderer : Renderer, IHasExtents
             spriteEffect |= SpriteEffects.FlipHorizontally;
         if (!flipY)
             spriteEffect |= SpriteEffects.FlipVertically;
-        SpriteBatch.Draw(texture2D, (Position-Offset).PixelUnits(), null, color, 0f, Extents.PixelUnits() + Offset, Scale, spriteEffect, .5f);
+        SpriteBatch.Draw(texture2D, (Position-Offset).PixelUnits(), null, Color, 0f, Extents.PixelUnits() + Offset, Scale, spriteEffect, .5f);
 
     }
 
@@ -157,7 +167,7 @@ public class SpriteRenderer : Renderer, IHasExtents
 	{
 		textureName = fileName;
 		texture2D = GameLoop.Main.Content.Load<Texture2D>("sprites\\"+fileName);
-		Extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
+		extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
 	}
 
 	
