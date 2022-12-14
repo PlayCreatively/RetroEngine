@@ -26,7 +26,7 @@ public class CollisionEventArgs : EventArgs
 /// <summary>
 /// A collider that gets notified about its collision, and can therefore react to it.
 /// </summary>
-public interface IReactableCollidable: ICollidable
+public interface IReactableCollidable : ICollidable
 {
     void SetTrigger(bool isTrigger);
     event Action<CollisionEventArgs>? OnCollisionEv;
@@ -44,9 +44,9 @@ public interface IMaskable
     bool HasMask => Mask != int.MaxValue;
 }
 
-public interface ICollidable: IComponent, IHasLayerFlag, IMaskable
+public interface ICollidable : IComponent, IHasLayerFlag, IMaskable
 {
-    bool IsTrigger { get; }
+    bool IsTrigger { get; set; }
     Vector2 Offset { get; set; }
     IShapeF Shape { get; }
     /// <summary>
@@ -84,34 +84,37 @@ public static class Collider
     {
         var Colliders = Collider.colliders;
         for (int i = 0; i < Colliders.Count; i++)
-            for (int o = i+1; o < Colliders.Count; o++)
+            for (int o = i + 1; o < Colliders.Count; o++)
             {
+                var collider1 = Colliders[i];
+                var collider2 = Colliders[o];
+
                 // Skip collision check if either is disabled
-                if (!Colliders[i].Enabled || !Colliders[i].Enabled)
+                if (!collider1.Enabled || !collider2.Enabled)
                     continue;
                 // Skip collision check if one is trigger and other static
-                if ((Colliders[i].IsStatic && Colliders[o].IsTrigger) || (Colliders[i].IsTrigger && Colliders[o].IsStatic))
+                if ((collider1.IsStatic && collider2.IsTrigger) || (collider1.IsTrigger && collider2.IsStatic))
                     continue;
                 // Skip collision check if both are static
-                if (Colliders[i].IsStatic && Colliders[o].IsStatic)
+                if (collider1.IsStatic && collider2.IsStatic)
                     continue;
 
                 // Skip collision check if either can not collide with the other
-                if (!Colliders[i].CanCollide(Colliders[o].LayerFlag) || !Colliders[o].CanCollide(Colliders[i].LayerFlag))
+                if (!collider1.CanCollide(collider2.LayerFlag) || !collider2.CanCollide(collider1.LayerFlag))
                     continue;
 
-                bool intersects = Colliders[i].Intersects(Colliders[o]);
+                bool intersects = collider1.Intersects(collider2);
 #if DEBUG
                 if (Debug.DisplayCollisionChecks)
                 {
-                    var pos1 = Colliders[i].Position * Units.PixelsPerUnit;
-                    var pos2 = Colliders[o].Position * Units.PixelsPerUnit;
+                    var pos1 = collider1.Position * Units.PixelsPerUnit;
+                    var pos2 = collider2.Position * Units.PixelsPerUnit;
                     Debug.Custom(sb => sb.DrawLine(pos1, pos2, intersects ? Color.Red : Color.Yellow));
                 }
 #endif
                 if (intersects)
-                    GenerateCollisionData(Colliders[i], Colliders[o]);
-                
+                    GenerateCollisionData(collider1, collider2);
+
             }
     }
 
@@ -138,7 +141,7 @@ public static class Collider
             actorA.OnCollision(collisionInfoA);
         }
 
-        if (!colB.IsStatic && colB is IReactableCollidable actorB) 
+        if (!colB.IsStatic && colB is IReactableCollidable actorB)
         {
             var collisionInfoB = new CollisionEventArgs()
             {
@@ -338,7 +341,8 @@ public class ReactiveCollider<T> : ColliderComponent<T>, IReactableCollidable
 public class ColliderComponent<T> : Component, ICollidable
     where T : struct, IShapeF
 {
-    public virtual bool IsTrigger => false;
+    public virtual bool IsTrigger { get; set; }
+
     public virtual bool IsStatic => true;
 
     public virtual int LayerFlag
@@ -378,7 +382,7 @@ public class ColliderComponent<T> : Component, ICollidable
     /// </summary>
     public override Vector2 Position
     {
-        get => GameObject.Position + Offset; 
+        get => GameObject.Position + Offset;
         set => GameObject.Position = value - Offset;
     }
 
@@ -390,7 +394,7 @@ public class ColliderComponent<T> : Component, ICollidable
 
     protected override void OnEnabledChanged(object sender, EventArgs args)
     {
-        if(Enabled)
+        if (Enabled)
             Collider.AddToSimulation(this);
         else
             Collider.RemoveFromSimulation(this);

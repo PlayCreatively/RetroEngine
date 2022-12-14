@@ -14,9 +14,9 @@ public static class Extensions
     /// See if <typeparamref name="T"/> is in <paramref name="layer"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsInLayer<T>(this T hasLayerFlag, int layer) where T: IHasLayerFlag
+    public static bool IsInLayer<T>(this T hasLayerFlag, int layer) where T : IHasLayerFlag
     {
-        return (1 << layer & hasLayerFlag.LayerFlag) != 0;
+        return (layer & hasLayerFlag.LayerFlag) != 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
