@@ -29,7 +29,7 @@ public interface IHasPosition: IMovable { }
 public interface IHasParent
 {
 	Vector2 LocalPosition { get; set; }
-	IGameObject? Parent { get; }
+	IGameObject? Parent { get; set; }
 }
 
 public interface IEnableable
@@ -133,6 +133,7 @@ public class GameObject : IGameObject
 
 	public GameObject(string name, params IComponent[] components) : this(name)
 	{
-		this.components = new (components);
+		for (int i = 0; i < components.Length; i++)
+			components[i].Initialize(this);
 	}
 }
