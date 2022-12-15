@@ -28,7 +28,6 @@ public class CollisionEventArgs : EventArgs
 /// </summary>
 public interface IReactableCollidable : ICollidable
 {
-    void SetTrigger(bool isTrigger);
     event Action<CollisionEventArgs>? OnCollisionEv;
     void OnCollision(CollisionEventArgs collisionInfo);
 }
@@ -290,9 +289,7 @@ public static class Collider
 public class ReactiveCollider<T> : ColliderComponent<T>, IReactableCollidable
     where T : struct, IShapeF
 {
-    bool isTrigger;
-    public override bool IsTrigger => isTrigger;
-    public void SetTrigger(bool isTrigger) => this.isTrigger = isTrigger;
+    public override bool IsTrigger { get; set; }
     public override bool IsStatic => false;
     public event Action<CollisionEventArgs>? OnCollisionEv;
 
