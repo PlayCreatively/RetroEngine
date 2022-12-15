@@ -24,6 +24,19 @@ public static class Extensions
     {
         return collidable.WorldShape.Intersects(other.WorldShape);
     }
+    
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void EnableAll(this IList<IComponent> components)
+    {
+        EnableAll(components, true);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void EnableAll(this IList<IComponent> components, bool enable)
+    {
+        for (int i = 0; i < components.Count; i++)
+            components[i].Enabled = enable;
+    }
 
 
     #region Draw Overrides
