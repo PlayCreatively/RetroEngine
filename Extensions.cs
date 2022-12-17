@@ -116,7 +116,7 @@ public static class Extensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    static internal void AddComponent<T>(this IGameObject gameObject, T component) where T : IComponent
+    public static void AddComponent<T>(this IGameObject gameObject, T component) where T : IComponent
     {
         component.Initialize(gameObject);
     }
