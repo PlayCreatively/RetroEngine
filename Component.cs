@@ -95,6 +95,9 @@ public abstract class Component : IComponent
 
     void IComponent.Initialize(IGameObject gameObject)
     {
+        if(this.gameObject != null)
+            throw new Exception($"Trying to assign Component:{GetType()} to {gameObject} when already assigned to {this.gameObject}");
+
         this.gameObject = gameObject;
         gameObject.ComponentsIn.Add(this);
         Game.Components.Add(this);
