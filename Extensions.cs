@@ -16,7 +16,7 @@ public static class Extensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsInLayer<T>(this T hasLayerFlag, int layer) where T : IHasLayerFlag
     {
-        return (layer & hasLayerFlag.LayerFlag) != 0;
+        return (1 << layer & hasLayerFlag.LayerFlag) != 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
