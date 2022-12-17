@@ -315,18 +315,6 @@ public class ReactiveCollider<T> : ColliderComponent<T>, IReactableCollidable
         else
             GameObject.Position += penVec;
 
-        PhysicsComponent? pc = GameObject.GetComponent<PhysicsComponent>();
-
-        if (pc != null)
-        {
-            //Clamp velocity from the impact direction
-            if (penVec.Y != 0 &&
-                penVec.Y < 0 && pc.velocity.Y > 0 || penVec.Y > 0 && pc.velocity.Y < 0)
-                pc.velocity.Y = 0;
-            else if (penVec.X < 0 && pc.velocity.X > 0 || penVec.X > 0 && pc.velocity.X < 0)
-                pc.velocity.X = 0;
-        }
-
         OnCollisionEv?.Invoke(collisionInfo);
     }
 }
