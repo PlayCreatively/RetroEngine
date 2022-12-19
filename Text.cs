@@ -34,7 +34,7 @@ namespace RetroEngine
 
         public override void Draw(GameTime gameTime)
         {
-            SpriteBatch.DrawString(font, value, new Vector2(0, 0), Color, 0f, Vector2.Zero, 1f, SpriteEffects.FlipVertically, 0f);
+            SpriteBatch.DrawString(font, value, Position, Color, 0f, Vector2.Zero, 1f, SpriteEffects.FlipVertically, 0f);
         }
     }
 }
