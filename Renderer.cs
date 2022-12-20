@@ -17,12 +17,17 @@ public enum ZIndex
 	foreground = 100,
 }
 
+public enum Space
+{
+    World,
+    Screen,
+}
+
 public interface IRenderer: IDrawable
 {
     Color Color { get; set; }
 	Vector2 Offset { get; set; }
     Vector2 Extents { get; }
-
 }
 
 public abstract class Renderer : Component, IRenderer
@@ -30,6 +35,18 @@ public abstract class Renderer : Component, IRenderer
 	public virtual Vector2 Offset { get; set; }
     public virtual Color Color { get; set; } = Color.White;
     public abstract Vector2 Extents { get; }
+    public Space Space { get; set; }
+
+    /// <summary>
+    /// Position coordinates for the <see cref="Renderer"/> according to its <see cref="Space"/>.
+    /// </summary>
+    protected Vector2 DrawPosition => (Position-Offset).DrawPosition(Space);
+
+    /// <summary>
+    /// <inheritdoc cref="DrawPosition"/> Without using <see cref="Offset"/>.
+    /// </summary>
+    protected Vector2 DrawPositionWithoutOffset => Position.DrawPosition(Space);
+
     public GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
     public SpriteBatch SpriteBatch => Game.SpriteBatch;
 
@@ -158,7 +175,7 @@ public class SpriteRenderer : Renderer, IHasExtents
             spriteEffect |= SpriteEffects.FlipHorizontally;
         if (!flipY)
             spriteEffect |= SpriteEffects.FlipVertically;
-        SpriteBatch.Draw(texture2D, (Position-Offset).PixelUnits(), null, Color, 0f, Extents.PixelUnits() + Offset, Scale, spriteEffect, .5f);
+        SpriteBatch.Draw(texture2D, DrawPositionWithoutOffset, null, Color, 0f, (Extents + Offset).PixelUnits(), Scale, spriteEffect, .5f);
 
     }
 

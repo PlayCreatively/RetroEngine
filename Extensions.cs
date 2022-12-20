@@ -67,6 +67,23 @@ public static class Extensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 InvertY(this Vector2 vector)
+    {
+        vector.Y = -vector.Y;
+        return vector;
+    }
+
+    public static Vector2 DrawPosition(this in Vector2 position, Space space)
+    {
+        return space switch
+        {
+            Space.World => (position.PixelUnits() - Camera.position.PixelUnits()),
+            Space.Screen => position.GetRound(),
+            _ => throw new ArgumentOutOfRangeException(nameof(space)),
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 PixelPosition(this IHasPosition hasPosition) => hasPosition.Position.PixelUnits();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -21,10 +21,10 @@ public class ShapeRenderer<T> : Renderer where T: struct, IShapeF
         switch (shape)
         {
             case BoundingRectangle r:
-                SpriteBatch.DrawRectangle(new BoundingRectangle((Position + r.Center) * Units.Unit2Pixel, r.halfExtents * Units.Unit2Pixel), Color);
+                SpriteBatch.DrawRectangle(new BoundingRectangle((Position + r.Center).DrawPosition(Space), r.halfExtents.PixelUnits()), Color);
                 break;
             case CircleF c:
-                SpriteBatch.DrawCircle(new CircleF((Position + c.Center) * Units.Unit2Pixel, c.Radius * Units.Unit2Pixel), (int)(8f * c.Diameter), Color);
+                SpriteBatch.DrawCircle(new CircleF((Position + c.Center).DrawPosition(Space), c.Radius * Units.Unit2Pixel), (int)(8f * c.Diameter), Color);
                 break;
             default:
                 throw new NotImplementedException($"Drawing of type {typeof(T)} has not been implemented.");

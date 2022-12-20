@@ -178,10 +178,7 @@ public class GameLoop : Game
 		
 
 
-		var camPos = Camera.position.PixelUnits();
-		camPos.Y = -camPos.Y;
-
-        var translationMatrix = Matrix.CreateTranslation(new Vector3(-camPos + new Vector2(MapWidth, MapHeight) * .5f, 0f));
+        var translationMatrix = Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f));
 		var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
 			
         _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
