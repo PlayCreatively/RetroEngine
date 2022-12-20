@@ -7,6 +7,8 @@ namespace RetroEngine
 
     public class Text : Renderer
     {
+        public const string DefaultFont = "default";
+
         SpriteFont font;
         Vector2 extents;
         string value;
@@ -52,7 +54,7 @@ namespace RetroEngine
             Bottom, Middle, Top
         }
 
-        public Text(): this("gamefont") { }
+        public Text(): this(DefaultFont) { }
 
         public Text(string fontFileName)
         {
