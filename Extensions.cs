@@ -66,13 +66,24 @@ public static class Extensions
         basicEffect.GraphicsDevice.DrawUserIndexedPrimitives(PrimitiveType.LineStrip, verticies, 0, length, indecies, 0, length - 1);
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 PixelPosition(this IHasPosition hasPosition) => hasPosition.Position.PixelUnits();
-    public static Vector2 PixelUnits(this Vector2 v) => (v * Units.Unit2Pixel).GetRound();
-    public static Vector2 GetRound(this Vector2 vector2)
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 PixelUnits(this in Vector2 v) => (v * Units.Unit2Pixel).GetRound();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 GetRound(this in Vector2 vector2)
         => new Vector2(MathF.Round(vector2.X), MathF.Round(vector2.Y));
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector2 GetFloor(this in Vector2 vector2)
+        => new Vector2(MathF.Floor(vector2.X), MathF.Floor(vector2.Y));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Point Divide(this Point point, int times) => new Point(point.X / times, point.Y / times);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Binary(ref this Vector2 vector)
     {
         vector = MathF.Abs(vector.X) > MathF.Abs(vector.Y)
@@ -92,17 +103,22 @@ public static class Extensions
             : Vector2.UnitY;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 Abs(ref this Vector2 vector)
         => new Vector2(MathF.Abs(vector.X), MathF.Abs(vector.Y));
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Switch(ref this Vector2 vector)
         => vector = new Vector2(vector.Y, vector.X);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void UnitMultiply(ref this Vector2 vector, Vector2 other)
         => vector = new Vector2(vector.X * other.X, vector.Y * other.Y);
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 Top<T>(this T hasExtends) where T : IHasExtents, IHasPosition
         => hasExtends.Position - new Vector2(0f, hasExtends.Extents.Y);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector2 Bottom<T>(this T hasExtends) where T : IHasExtents, IHasPosition
         => hasExtends.Position + new Vector2(0f, hasExtends.Extents.Y);
 
@@ -157,6 +173,7 @@ public static class Extensions
         requiree.AssignRequired = required;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void DisposeAll<T>(this IList<T> disposables) where T : IDisposable
     {
         foreach (var disposable in disposables)
