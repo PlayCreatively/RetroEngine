@@ -174,8 +174,6 @@ public class GameLoop : Game
 		canvasScale = Math.Max(canvasScale, 1f);
 
 		canvasDif = new Vector2(Window.ClientBounds.Width, Window.ClientBounds.Height) - Units.resolution.ToVector2() * canvasScale;
-		canvasDif.X = MathF.Floor(canvasDif.X / 16f) * 16f;
-		canvasDif.Y = MathF.Floor(canvasDif.Y / 16f) * 16f;
 	}
 
 	protected override void Draw(GameTime gameTime)
