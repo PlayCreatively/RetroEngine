@@ -8,6 +8,11 @@ public class PhysicsGameObject : GameObject
 
 	public IReactableCollidable Collider { get; }
 	public PhysicsComponent PhysicsComponent { get; }
+	public Vector2 Velocity
+	{
+		get => PhysicsComponent.velocity;
+		set => PhysicsComponent.velocity = value;
+    }
 	protected PhysicsGameObject(string name, IReactableCollidable collider) : base(name)
 	{
 		collider.Initialize(this);

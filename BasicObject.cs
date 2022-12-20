@@ -9,11 +9,6 @@ namespace RetroEngine;
 public class BasicObject : PhysicsGameObject
 {
 	public SpriteRenderer Renderer { get; }
-	public Vector2 Velocity
-	{
-		get => PhysicsComponent.velocity;
-		set => PhysicsComponent.velocity = value;
-	}
 
 	protected BasicObject(string fileName, IReactableCollidable collider) : base(fileName, collider)
     {
