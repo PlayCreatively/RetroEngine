@@ -40,6 +40,10 @@ public class GameLoop : Game
 		MapHeight = 180;
 
 	//const int camSize = 1;
+    /// <summary>
+    /// The amount of native pixels per in-game pixels.<br/>
+    /// NB, this is one dimensional and the real amount of pixels would be <see cref="PixelsPerGamePixel"/>^2.
+    /// </summary>
 	const int defaultWindowSize = 4;
 	readonly Color backgroundColor;
 
@@ -67,19 +71,9 @@ public class GameLoop : Game
 
 	protected override void Initialize()
 	{
-
-		////Initialize all gameObjects
-		//foreach (var gameObject in gameObjects)
-		//{
-		//	gameObject.Initialize();
-		//}
-
-
 		Window.ClientSizeChanged += (e, x) => ResizeCanvas();
 
-		_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
-		_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
-		_graphics.ApplyChanges();
+		SetFullscreen(false);
 		Window.AllowUserResizing = true;
 		ResizeCanvas();
 
