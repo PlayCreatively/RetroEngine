@@ -360,6 +360,9 @@ public class ColliderComponent<T> : Component, ICollidable
     /// <summary>
     /// World position of the <typeparamref name="T"/>.
     /// <code>GameObject.Position + Offset </code>
+    /// Setting this will move the whole GameObject in relation to the <typeparamref name="T"/>.
+    /// <br/>
+    /// The offset will stay the same.
     /// </summary>
     public override Vector2 Position
     {
