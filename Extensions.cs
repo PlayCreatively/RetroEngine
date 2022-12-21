@@ -197,4 +197,11 @@ public static class Extensions
             disposable.Dispose();
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void DisposeAllContainingGameObjects<T>(this IList<T> disposables) where T : IComponent
+    {
+        foreach (var disposable in disposables)
+            disposable.GameObject.Dispose();
+    }
+
 }
