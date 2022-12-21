@@ -122,7 +122,14 @@ public class GameObject : IGameObject
 
     public virtual void Dispose()
     {
+		OnDispose?.Invoke();
+
+		while (components.Count > 0)
+			components[0].Dispose();
+		components.Clear();
+
 		Parent = null;
+
 		GC.SuppressFinalize(this);
     }
 
