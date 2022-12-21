@@ -24,16 +24,18 @@ public static class Debug
     public enum DrawSpace { WorldSpace, CanvasSpace }
 
     [Conditional("DEBUG")]
-    public static void Draw(string text, Vector2 position, float rotation = 0f, BitmapFont font = default, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
+    public static void Draw(string text, Vector2 position, float rotation = 0f, SpriteFont? font = null, Vector2 scale = default, Color color = default, float layerDepth = .5f, SpriteEffects spriteEffect = SpriteEffects.None, DrawSpace drawSpace = DrawSpace.WorldSpace)
     {
+        if (string.IsNullOrEmpty(text))
+            return;
         if (color == default)
             color = Color.White;
         if (scale == default)
             scale = Vector2.One;
         if (font == default)
-            font = GameLoop.Main.Content.Load<BitmapFont>("font");
+            font = GameLoop.Main.Content.Load<SpriteFont>(@"fonts\default");
 
-        spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position, color, rotation, Vector2.Zero, scale, spriteEffect, layerDepth));
+        spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position.DrawPosition(Space.World), color, rotation, Vector2.Zero, scale, SpriteEffects.FlipVertically, layerDepth));
     }
 
     [Conditional("DEBUG")]
@@ -50,13 +52,16 @@ public static class Debug
     [Conditional("DEBUG")]
     public static void Ray(Vector2 position, Vector2 direction)
     {
-        drawCommands.Push((sb) => sb.DrawLine(point: position * Units.PixelsPerUnit, length: direction.Length() * Units.PixelsPerUnit, angle: (float)Math.Atan2(direction.Y, direction.X), Color.Red));
+        drawCommands.Push((sb) => sb.DrawLine(point: position.DrawPosition(Space.World), length: direction.Length() * Units.PixelsPerUnit, angle: (float)Math.Atan2(direction.Y, direction.X), Color.Red));
     }
 
     [Conditional("DEBUG")]
-    public static void Line(Vector2 start, Vector2 end)
+    public static void Line(Vector2 start, Vector2 end, float thickness = 1) => Line(start, end, Color.Red, thickness);
+
+    [Conditional("DEBUG")]
+    public static void Line(Vector2 start, Vector2 end, Color color, float thickness = 1)
     {
-        drawCommands.Push((sb) => sb.DrawLine(start * Units.PixelsPerUnit, end * Units.PixelsPerUnit, Color.Red));
+        drawCommands.Push((sb) => sb.DrawLine(start.DrawPosition(Space.World), end.DrawPosition(Space.World), color, thickness));
     }
 
     [Conditional("DEBUG")]
@@ -98,12 +103,12 @@ public static class Debug
 
             if (collider.Shape is BoundingRectangle rectangle)
             {
-                var rectangleInPixelSpace = new BoundingRectangle(collider.Position * Units.Unit2Pixel, rectangle.halfExtents * Units.Unit2Pixel);
+                var rectangleInPixelSpace = new BoundingRectangle(collider.Position.DrawPosition(Space.World), rectangle.halfExtents * Units.Unit2Pixel);
                 spriteBatch.DrawRectangle(rectangleInPixelSpace, color);
             }
             else if (collider.Shape is CircleF circle)
             {
-                var circleInPixelSpace = new CircleF(collider.Position * Units.PixelsPerUnit, circle.Radius * Units.PixelsPerUnit);
+                var circleInPixelSpace = new CircleF(collider.Position.DrawPosition(Space.World), circle.Radius * Units.PixelsPerUnit);
                 spriteBatch.DrawCircle(circleInPixelSpace, (int)(circle.Radius * 10f), color);
             }
 
