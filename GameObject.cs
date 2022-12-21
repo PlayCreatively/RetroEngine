@@ -38,7 +38,12 @@ public interface IEnableable
 	event EventHandler<EventArgs> EnabledChanged;
 }
 
-public interface IGameObject : IHasPosition, IHasParent, IHasLayerFlag, IDisposable
+public interface IDisposeBroadcaster: IDisposable
+{
+    event Action OnDispose;
+}
+
+public interface IGameObject : IHasPosition, IHasParent, IHasLayerFlag, IDisposeBroadcaster
 {
 	string Name { get; }
 	bool Enabled { get; set; }
@@ -81,23 +86,32 @@ public class GameObject : IGameObject
 	}
 
     public event EventHandler<EventArgs> EnabledChanged;
+    public event Action OnDispose;
 
-	IGameObject? _parent;
+    IGameObject? _parent;
     public IGameObject? Parent
 	{
 		get => _parent;
 		set
 		{
+			// if assigning same parent
+			if (value == _parent)
+				return;
+			// if already has a parent
+			if(_parent != null)
+			{
+                _parent.EnabledChanged -= OnParentEnableChanged;
+				_parent.OnDispose -= Dispose;
+				_parent = null;
+			}
+			// if assigning a non null parent
 			if(value != null)
 			{
 				_parent = value;
 				_parent.EnabledChanged += OnParentEnableChanged;
-			}
-			else if(_parent != null)
-			{
-                _parent.EnabledChanged -= OnParentEnableChanged;
-				_parent = null;
-			}
+                _parent.OnDispose += Dispose;
+
+            }
 
         }
     }
