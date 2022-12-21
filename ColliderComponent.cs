@@ -105,11 +105,7 @@ public static class Collider
                 bool intersects = collider1.Intersects(collider2);
 #if DEBUG
                 if (Debug.DisplayCollisionChecks)
-                {
-                    var pos1 = collider1.Position * Units.PixelsPerUnit;
-                    var pos2 = collider2.Position * Units.PixelsPerUnit;
-                    Debug.Custom(sb => sb.DrawLine(pos1, pos2, intersects ? Color.Red : Color.Yellow));
-                }
+                    Debug.Line(collider1.Position, collider2.Position, intersects ? Color.Red : Color.Yellow);
 #endif
                 if (intersects)
                     GenerateCollisionData(collider1, collider2);
