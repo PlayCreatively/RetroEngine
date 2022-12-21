@@ -195,9 +195,8 @@ public class GameLoop : Game
 				renderable.Draw(gameTime);
 		}
 
-#if !DEBUG
-        _spriteBatch.End();
-#else
+#if DEBUG
+
         //Draw colliders
 		if(Debug.DisplayColliders)
 			Debug.DrawColliders(_spriteBatch, Collider.Colliders);
@@ -217,9 +216,10 @@ public class GameLoop : Game
         _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
         while (Debug.spriteDrawCommands[1].TryPop(out var draw))
             draw(_spriteBatch);
-        _spriteBatch.End();
 
 #endif
+        _spriteBatch.End();
+
 
 
 		//set rendering back to the back buffer
