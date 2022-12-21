@@ -32,7 +32,7 @@ namespace RetroEngine
         public override Vector2 Offset
         {
             get => base.Offset - alignment;
-            set => base.Offset = value; 
+            set => base.Offset = value;
         }
 
         public string Value
@@ -54,7 +54,7 @@ namespace RetroEngine
             Bottom, Middle, Top
         }
 
-        public Text(): this(DefaultFont) { }
+        public Text() : this(DefaultFont) { }
 
         public Text(string fontFileName)
         {
@@ -68,10 +68,6 @@ namespace RetroEngine
         {
             font = GameLoop.Main.Content.Load<SpriteFont>(@"fonts\" + fontFileName);
         }
-
-        public void SetValue(string value) => this.value = value;
-
-        // TODO: verify that the extents are correct
 
         public override void Draw(GameTime gameTime)
         {
