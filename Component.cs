@@ -96,7 +96,7 @@ public abstract class Component : IComponent
     void IComponent.Initialize(IGameObject gameObject)
     {
         if(this.gameObject != null)
-            throw new Exception($"Trying to assign Component:{GetType()} to {gameObject} when already assigned to {this.gameObject}");
+            throw new Exception($"Trying to assign Component: {GetType()} to {gameObject} when already assigned to {this.gameObject}");
 
         this.gameObject = gameObject;
         gameObject.ComponentsIn.Add(this);
@@ -125,11 +125,13 @@ public abstract class Component : IComponent
 
     public void Dispose()
     {
+        Enabled = false;
         Dispose(disposing: true);
         gameObject!.EnabledChanged -= OnGameObjectEnableChanged;
         gameObject.ComponentsIn.Remove(this);
         gameObject = null!;
         Game.Components.Remove(this);
+        Game = null!;
         GC.SuppressFinalize(this);
     }
 }
