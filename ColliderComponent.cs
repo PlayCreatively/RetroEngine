@@ -371,6 +371,13 @@ public class ColliderComponent<T> : Component, ICollidable
         set => GameObject.Position = value - Offset;
     }
 
+    protected override void Dispose(bool disposing)
+    {
+        if (true)
+        {
+            Collider.RemoveFromSimulation(this);
+        }
+    }
 
     protected override void Initialize()
     {
@@ -379,9 +386,9 @@ public class ColliderComponent<T> : Component, ICollidable
 
     protected override void OnEnabledChanged(object sender, EventArgs args)
     {
-        if (Enabled)
-            Collider.AddToSimulation(this);
-        else
-            Collider.RemoveFromSimulation(this);
+        //if (Enabled)
+        //    Collider.AddToSimulation(this);
+        //else
+        //    Collider.RemoveFromSimulation(this);
     }
 }
