@@ -17,21 +17,21 @@ namespace RetroEngine
         float xAlign => align switch
         {
             Align.Left => 0f,
-            Align.Middle => -extents.X * .5f,
-            Align.Right => -extents.X,
+            Align.Middle => extents.X * .5f,
+            Align.Right => extents.X,
         };
         float yAlign => verticalAlign switch
         {
             VerticalAlign.Bottom => 0f,
-            VerticalAlign.Middle => -extents.Y * .5f,
-            VerticalAlign.Top => -extents.Y,
+            VerticalAlign.Middle => extents.Y * .5f,
+            VerticalAlign.Top => extents.Y,
         };
         Vector2 alignment => new Vector2(xAlign, yAlign);
 
         public override Vector2 Extents => extents;
         public override Vector2 Offset
         {
-            get => base.Offset - alignment;
+            get => base.Offset + alignment;
             set => base.Offset = value;
         }
 

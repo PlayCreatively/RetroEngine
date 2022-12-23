@@ -7,14 +7,14 @@ namespace RetroEngine;
 
 public interface IHasExtents : IHasPosition
 {
-	Vector2 Extents { get; }
+    Vector2 Extents { get; }
 }
 
 public enum ZIndex
 {
-	background = -100,
-	@default = 0,
-	foreground = 100,
+    background = -100,
+    @default = 0,
+    foreground = 100,
 }
 
 public enum Space
@@ -23,16 +23,16 @@ public enum Space
     Screen,
 }
 
-public interface IRenderer: IDrawable
+public interface IRenderer : IDrawable
 {
     Color Color { get; set; }
-	Vector2 Offset { get; set; }
+    Vector2 Offset { get; set; }
     Vector2 Extents { get; }
 }
 
 public abstract class Renderer : Component, IRenderer
 {
-	public virtual Vector2 Offset { get; set; }
+    public virtual Vector2 Offset { get; set; }
     public virtual Color Color { get; set; } = Color.White;
     public abstract Vector2 Extents { get; }
     public Space Space { get; set; }
@@ -40,12 +40,12 @@ public abstract class Renderer : Component, IRenderer
     /// <summary>
     /// Position coordinates for the <see cref="Renderer"/> according to its <see cref="Space"/>.
     /// </summary>
-    protected Vector2 DrawPosition => (Position-Offset).DrawPosition(Space);
+    protected Vector2 DrawPosition => Position.DrawPosition(Space);
 
     /// <summary>
     /// <inheritdoc cref="DrawPosition"/> Without using <see cref="Offset"/>.
     /// </summary>
-    protected Vector2 DrawPositionWithoutOffset => Position.DrawPosition(Space);
+    protected Vector2 DrawPositionWithoutOffset => (Position - Offset).DrawPosition(Space);
 
     public GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
     public SpriteBatch SpriteBatch => Game.SpriteBatch;
@@ -58,7 +58,7 @@ public abstract class Renderer : Component, IRenderer
     public override Vector2 Position
     {
         get => base.Position + Offset;
-        set => base.Position = value - Offset;
+        set => base.Position = value;
     }
 
     private bool _initialized;
@@ -156,15 +156,15 @@ public static partial class ComponentHelper
 
 public class SpriteRenderer : Renderer, IHasExtents
 {
-	public string textureName;
-	public Texture2D texture2D;
-	public bool flipX, flipY;
+    public string textureName;
+    public Texture2D texture2D;
+    public bool flipX, flipY;
     Vector2 extents;
     public override Vector2 Extents => extents;
-	public Vector2 Scale { get; set; } = Vector2.One;
+    public Vector2 Scale { get; set; } = Vector2.One;
 
-	public SpriteRenderer(string textureName)
-	{
+    public SpriteRenderer(string textureName)
+    {
         SetTexture(textureName);
     }
 
@@ -181,12 +181,12 @@ public class SpriteRenderer : Renderer, IHasExtents
 
     [MemberNotNull(nameof(textureName), nameof(texture2D))]
     public void SetTexture(string fileName)
-	{
-		textureName = fileName;
-		texture2D = GameLoop.Main.Content.Load<Texture2D>("sprites\\"+fileName);
-		extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
-	}
+    {
+        textureName = fileName;
+        texture2D = GameLoop.Main.Content.Load<Texture2D>("sprites\\" + fileName);
+        extents = new Vector2(texture2D.Width, texture2D.Height) * .5f * Units.Pixel2Unit;
+    }
 
-	
+
 
 }
