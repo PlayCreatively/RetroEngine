@@ -26,7 +26,7 @@ namespace RetroEngine
 			VerticalAlign.Middle => extents.Y * .5f,
 			VerticalAlign.Top => extents.Y,
 		};
-		Vector2 alignment => new Vector2(xAlign, yAlign);
+		Vector2 alignment => new Vector2(xAlign, yAlign) * (Space == Space.Screen ? 1f : Units.Pixel2Unit);
 
 		public override Vector2 Extents => extents;
 		public override Vector2 Offset
@@ -71,7 +71,7 @@ namespace RetroEngine
 
 		public override void Draw(GameTime gameTime)
 		{
-			SpriteBatch.DrawString(font, value, DrawPositionWithoutOffset, Color, 0f, Offset, 1f, SpriteEffects.FlipVertically, 0f);
+			SpriteBatch.DrawString(font, value, DrawPositionWithoutOffset, Color, 0f, DrawOffset , 1f, SpriteEffects.FlipVertically, 0f);
 		}
 	}
 }

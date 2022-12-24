@@ -46,6 +46,7 @@ public abstract class Renderer: Component, IRenderer
 	/// <inheritdoc cref="DrawPosition"/> Without using <see cref="Offset"/>.
 	/// </summary>
 	protected Vector2 DrawPositionWithoutOffset => (Position - Offset).DrawPosition(Space);
+	protected Vector2 DrawOffset => (Space == Space.World) ? Offset.PixelUnits() : Offset.GetRound();
 
 	public GraphicsDevice GraphicsDevice => Game.GraphicsDevice;
 	public SpriteBatch SpriteBatch => Game.SpriteBatch;
