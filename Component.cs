@@ -7,6 +7,11 @@ namespace RetroEngine;
 public interface IComponent: IGameComponent, IUpdateable, ILateUpdateable, IDisposable, IHasPosition
 {
 	new bool Enabled { get; set; }
+	string Tag
+	{
+		get => GameObject.Tag;
+		set => GameObject.Tag = value;
+	}
 	IGameObject GameObject { get; }
 	void Initialize(IGameObject gameObject);
 }
@@ -21,6 +26,12 @@ public abstract class Component: IComponent
 	[DisallowNull]
 	internal IGameObject? gameObject;
 	public virtual IGameObject GameObject => gameObject!;
+
+	public string Tag
+	{
+		get => GameObject.Tag;
+		set => GameObject.Tag = value;
+	}
 
 	public virtual Vector2 Position
 	{

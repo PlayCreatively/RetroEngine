@@ -46,6 +46,7 @@ public interface IDisposeBroadcaster: IDisposable
 public interface IGameObject: IHasPosition, IHasParent, IHasLayerFlag, IDisposeBroadcaster
 {
 	string Name { get; }
+	string Tag { get; set; }
 	bool Enabled { get; set; }
 	event EventHandler<EventArgs> EnabledChanged;
 
@@ -62,6 +63,7 @@ public class GameObject: IGameObject
 {
 	readonly string name;
 	public string Name => name;
+	public string Tag { get; set; }
 
 	/// <summary>
 	/// Overrides containing <see cref="Component"/>s' enabled state.
