@@ -2,7 +2,7 @@
 using MonoGame.Extended;
 namespace RetroEngine;
 
-public class PhysicsGameObject : GameObject
+public class PhysicsGameObject: GameObject
 {
 	bool supressCollision;
 
@@ -12,7 +12,7 @@ public class PhysicsGameObject : GameObject
 	{
 		get => PhysicsComponent.velocity;
 		set => PhysicsComponent.velocity = value;
-    }
+	}
 	protected PhysicsGameObject(string name, IReactableCollidable collider) : base(name)
 	{
 		collider.Initialize(this);
@@ -34,15 +34,15 @@ public class PhysicsGameObject : GameObject
 		Vector2 velocity = PhysicsComponent.velocity;
 		Vector2 penVec = collisionArgs.PenetrationVector;
 
-        //Clamp velocity from the impact direction
-        if (penVec.Y != 0 &&
+		//Clamp velocity from the impact direction
+		if (penVec.Y != 0 &&
 			penVec.Y < 0 && velocity.Y > 0 || penVec.Y > 0 && velocity.Y < 0)
-            velocity.Y = 0;
+			velocity.Y = 0;
 		else if (penVec.X < 0 && velocity.X > 0 || penVec.X > 0 && velocity.X < 0)
 			velocity.X = 0;
 
-        PhysicsComponent.velocity = velocity;
-    }
+		PhysicsComponent.velocity = velocity;
+	}
 
 	public static PhysicsGameObject Create<T>(string name, T shape) where T : struct, IShapeF
 	{

@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace RetroEngine;
 
-public class GameLoop : Game
+public class GameLoop: Game
 {
 	public readonly GraphicsDeviceManager _graphics;
 	private SpriteBatch _spriteBatch;
@@ -36,23 +36,23 @@ public class GameLoop : Game
 	//63 / 72
 	//4:3.5
 	public const int
-		MapWidth = 320-16*5,
+		MapWidth = 320 - 16 * 5,
 		MapHeight = 180;
 
 	//const int camSize = 1;
-    /// <summary>
-    /// The amount of native pixels per in-game pixels.<br/>
-    /// NB, this is one dimensional and the real amount of pixels would be <see cref="PixelsPerGamePixel"/>^2.
-    /// </summary>
+	/// <summary>
+	/// The amount of native pixels per in-game pixels.<br/>
+	/// NB, this is one dimensional and the real amount of pixels would be <see cref="PixelsPerGamePixel"/>^2.
+	/// </summary>
 	const int defaultWindowSize = 4;
 	readonly Color backgroundColor;
 
-	internal readonly List<IDrawable> renderables = new ();
+	internal readonly List<IDrawable> renderables = new();
 
 
 	public Action OnStart;
 
-	public GameLoop(Action onStart, Color? backgroundColor = null): base()
+	public GameLoop(Action onStart, Color? backgroundColor = null) : base()
 	{
 		this.OnStart = onStart;
 		Main = this;
@@ -77,7 +77,7 @@ public class GameLoop : Game
 		Window.AllowUserResizing = true;
 		ResizeCanvas();
 
-		
+
 		base.Initialize();
 	}
 
@@ -85,19 +85,19 @@ public class GameLoop : Game
 
 	protected override void LoadContent()
 	{
-        _spriteBatch = new SpriteBatch(GraphicsDevice);
-        _canvasBatch = new SpriteBatch(GraphicsDevice);
-        target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
+		_spriteBatch = new SpriteBatch(GraphicsDevice);
+		_canvasBatch = new SpriteBatch(GraphicsDevice);
+		target = new RenderTarget2D(GraphicsDevice, Units.resolution.X, Units.resolution.Y);
 
-        // TODO: use this.Content to load your game content here
-        OnStart?.Invoke();
+		// TODO: use this.Content to load your game content here
+		OnStart?.Invoke();
 
 	}
 
 	bool fullscreenInput;
-	static bool GetFullscreenInput => 
-		   Keyboard.GetState().IsKeyDown(Keys.Enter) 
-		|| Keyboard.GetState().IsKeyDown(Keys.F) 
+	static bool GetFullscreenInput =>
+		   Keyboard.GetState().IsKeyDown(Keys.Enter)
+		|| Keyboard.GetState().IsKeyDown(Keys.F)
 		|| GamePad.GetState(PlayerIndex.One).IsButtonDown(Buttons.Y);
 	static bool GetExitInput => GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape);
 	protected override void Update(GameTime gameTime)
@@ -121,8 +121,8 @@ public class GameLoop : Game
 
 		Collider.CheckCollisions();
 
-        // Temporary solution to LateUpdate()
-        for (int i = 0; i < Components.Count; i++)
+		// Temporary solution to LateUpdate()
+		for (int i = 0; i < Components.Count; i++)
 			if (Components[i] is IComponent component && component.Enabled)
 				component.LateUpdate(gameTime);
 
@@ -133,15 +133,15 @@ public class GameLoop : Game
 		Window.BeginScreenDeviceChange(fullscreen);
 		_graphics.HardwareModeSwitch = false;
 		_graphics.IsFullScreen = fullscreen;
-        if (fullscreen)
+		if (fullscreen)
 		{
 			DisplayMode curDisplayMode = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
 
-            _graphics.PreferredBackBufferWidth = curDisplayMode.Width;
+			_graphics.PreferredBackBufferWidth = curDisplayMode.Width;
 			_graphics.PreferredBackBufferHeight = curDisplayMode.Height;
-                
-        }
-        else
+
+		}
+		else
 		{
 			_graphics.PreferredBackBufferWidth = MapWidth * defaultWindowSize;
 			_graphics.PreferredBackBufferHeight = MapHeight * defaultWindowSize;
@@ -175,50 +175,50 @@ public class GameLoop : Game
 		GraphicsDevice.SetRenderTarget(target);
 		GraphicsDevice.Clear(backgroundColor);
 		//GraphicsDevice.PresentationParameters.BackBufferHeight = 1;
-		
 
 
-        var translationMatrix = Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f));
+
+		var translationMatrix = Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f));
 		var finalMatrix = Matrix.CreateScale(1, -1, 1) * translationMatrix;
-			
-        _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
+
+		_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: finalMatrix, rasterizerState: new RasterizerState() { CullMode = CullMode.None });
 
 #if DEBUG
 		//Draw units grid
-		if(Debug.DisplayGrid)
+		if (Debug.DisplayGrid)
 			Debug.DrawGrid(_spriteBatch, MapWidth, MapHeight, backgroundColor * 1.2f, Units.PixelsPerUnit);
 #endif
 		//Draw every renderer component according to its position
 		foreach (var renderable in renderables)
 		{
-			if(renderable.Visible)
+			if (renderable.Visible)
 				renderable.Draw(gameTime);
 		}
 
 #if DEBUG
 
-        //Draw colliders
-		if(Debug.DisplayColliders)
+		//Draw colliders
+		if (Debug.DisplayColliders)
 			Debug.DrawColliders(_spriteBatch, Collider.Colliders);
 
-        //draw camera cursor
-        //_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
+		//draw camera cursor
+		//_spriteBatch.DrawRectangle(new RectangleF(Camera.position * Units.PixelsPerUnit + new Vector2(-1f, 1f), new Vector2(2, 2)), new Color(Color.Red * .7f, 1f));
 
-        //Draw Lines
-        while (Debug.drawCommands.TryPop(out var draw))
+		//Draw Lines
+		while (Debug.drawCommands.TryPop(out var draw))
 			draw(_spriteBatch);
 
 		while (Debug.spriteDrawCommands[0].TryPop(out var draw))
-                draw(_spriteBatch);
+			draw(_spriteBatch);
 
-        _spriteBatch.End();
+		_spriteBatch.End();
 
-        _spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
-        while (Debug.spriteDrawCommands[1].TryPop(out var draw))
-            draw(_spriteBatch);
+		_spriteBatch.Begin(samplerState: pointSampler, transformMatrix: Matrix.CreateTranslation(new Vector3(new Vector2(MapWidth, MapHeight) * .5f, 0f)));
+		while (Debug.spriteDrawCommands[1].TryPop(out var draw))
+			draw(_spriteBatch);
 
 #endif
-        _spriteBatch.End();
+		_spriteBatch.End();
 
 
 

@@ -23,7 +23,7 @@ public static class Units
 			Pixel2Unit = 1f / value;
 			unitsPerViewport = new Vector2(resolution.X, resolution.Y) / pixelsPerUnit * .5f;
 			viewport2Unit = new Vector2(1f / unitsPerViewport.X, 1f / unitsPerViewport.Y);
-            viewport2Pixel = viewport2Unit * value;
-        }
+			viewport2Pixel = viewport2Unit * value;
+		}
 	}
 }

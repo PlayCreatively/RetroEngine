@@ -5,17 +5,17 @@ using System.Collections.Generic;
 
 namespace RetroEngine;
 
-public interface IRequire<T> : IRequire where T : IComponent
+public interface IRequire<T>: IRequire where T : IComponent
 {
 	T AssignRequired { set; }
 }
 
-public interface IRequire<T, G> : IRequire where T : IComponent
+public interface IRequire<T, G>: IRequire where T : IComponent
 {
 	void AssignRequired((T, G) required);
 }
 
-public interface IRequire : IComponent
+public interface IRequire: IComponent
 {
 
 }
@@ -34,31 +34,31 @@ public interface IHasParent
 
 public interface IEnableable
 {
-    bool Enabled { get; set; }
+	bool Enabled { get; set; }
 	event EventHandler<EventArgs> EnabledChanged;
 }
 
 public interface IDisposeBroadcaster: IDisposable
 {
-    event Action OnDispose;
+	event Action OnDispose;
 }
 
-public interface IGameObject : IHasPosition, IHasParent, IHasLayerFlag, IDisposeBroadcaster
+public interface IGameObject: IHasPosition, IHasParent, IHasLayerFlag, IDisposeBroadcaster
 {
 	string Name { get; }
 	bool Enabled { get; set; }
 	event EventHandler<EventArgs> EnabledChanged;
 
-    IReadOnlyList<IComponent> Components { get; }
+	IReadOnlyList<IComponent> Components { get; }
 	/// <summary>
 	/// Internal list of components
 	/// </summary>
-    internal List<IComponent> ComponentsIn { get; }
+	internal List<IComponent> ComponentsIn { get; }
 
 }
 
 
-public class GameObject : IGameObject
+public class GameObject: IGameObject
 {
 	readonly string name;
 	public string Name => name;
@@ -71,7 +71,7 @@ public class GameObject : IGameObject
 		get => Parent != null ? (Parent.Enabled && _enabled) : _enabled;
 		set
 		{
-			if(value != _enabled)
+			if (value != _enabled)
 			{
 				_enabled = value;
 				EnabledChanged?.Invoke(this, EventArgs.Empty);
@@ -81,15 +81,15 @@ public class GameObject : IGameObject
 	bool _enabled = true;
 	void OnParentEnableChanged(object? sender, EventArgs args)
 	{
-		if(_enabled)
+		if (_enabled)
 			EnabledChanged?.Invoke(sender, args);
 	}
 
-    public event EventHandler<EventArgs> EnabledChanged;
-    public event Action OnDispose;
+	public event EventHandler<EventArgs> EnabledChanged;
+	public event Action OnDispose;
 
-    IGameObject? _parent;
-    public IGameObject? Parent
+	IGameObject? _parent;
+	public IGameObject? Parent
 	{
 		get => _parent;
 		set
@@ -98,23 +98,23 @@ public class GameObject : IGameObject
 			if (value == _parent)
 				return;
 			// if already has a parent
-			if(_parent != null)
+			if (_parent != null)
 			{
-                _parent.EnabledChanged -= OnParentEnableChanged;
+				_parent.EnabledChanged -= OnParentEnableChanged;
 				_parent.OnDispose -= Dispose;
 				_parent = null;
 			}
 			// if assigning a non null parent
-			if(value != null)
+			if (value != null)
 			{
 				_parent = value;
 				_parent.EnabledChanged += OnParentEnableChanged;
-                _parent.OnDispose += Dispose;
+				_parent.OnDispose += Dispose;
 
-            }
+			}
 
-        }
-    }
+		}
+	}
 
 	public int LayerFlag { get; set; }
 
@@ -128,14 +128,14 @@ public class GameObject : IGameObject
 		set => LocalPosition = Parent == null ? value : value - Parent.Position;
 	}
 
-	readonly List<IComponent> components = new ();
+	readonly List<IComponent> components = new();
 	public IReadOnlyList<IComponent> Components => components;
 	List<IComponent> IGameObject.ComponentsIn => components;
 
-    public override string ToString() => name;
+	public override string ToString() => name;
 
-    public virtual void Dispose()
-    {
+	public virtual void Dispose()
+	{
 		OnDispose?.Invoke();
 
 		while (components.Count > 0)
@@ -145,9 +145,9 @@ public class GameObject : IGameObject
 		Parent = null;
 
 		GC.SuppressFinalize(this);
-    }
+	}
 
-    public GameObject(string name)
+	public GameObject(string name)
 	{
 		this.name = name;
 	}
