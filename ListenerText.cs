@@ -4,12 +4,12 @@ namespace RetroEngine
 {
 	public class ListenerText<T>: Text
 	{
-		Action<T>? broadcaster;
+		Event<T> broadcaster;
 
-		public void Listen(ref Action<T> broadcaster)
+		public void Listen(in Event<T> broadcaster)
 		{
 			this.broadcaster = broadcaster;
-			broadcaster += SetValue;
+			this.broadcaster.Subscribe(SetValue);
 		}
 
 		void SetValue(T value)
@@ -21,7 +21,7 @@ namespace RetroEngine
 		protected override void OnEnabledChanged(object sender, EventArgs args)
 		{
 			if (Enabled == false && broadcaster != null)
-				broadcaster -= SetValue;
+				broadcaster.Unsubscribe(SetValue);
 
 			base.OnEnabledChanged(sender, args);
 		}
