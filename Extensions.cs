@@ -77,7 +77,7 @@ public static class Extensions
 	{
 		return space switch
 		{
-			Space.World => (position.PixelUnits() - Camera.position.PixelUnits()),
+			Space.World => (position.PixelUnits() - Camera.Position.PixelUnits()),
 			Space.Screen => position.GetRound(),
 			_ => throw new ArgumentOutOfRangeException(nameof(space)),
 		};

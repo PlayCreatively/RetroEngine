@@ -128,24 +128,24 @@ public static class Debug
 		for (int i = 0; i < mapHeight / pixelsPerUnits + 1; i++)
 		{
 			int yPos =
-				(int)(Camera.position.Y) * pixelsPerUnits +
+				(int)(Camera.Position.Y) * pixelsPerUnits +
 				-halfHeight +
 				i * pixelsPerUnits;
 
 			Color lineColor = color; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
 
-			spriteBatch.DrawLine(new Vector2(Camera.position.X * pixelsPerUnits - halfWidth, yPos), mapWidth, 0f, lineColor);
+			spriteBatch.DrawLine(new Vector2(Camera.Position.X * pixelsPerUnits - halfWidth, yPos), mapWidth, 0f, lineColor);
 		}
 		for (int i = 0; i < mapWidth / pixelsPerUnits + 1; i++)
 		{
 			int xPos =
-				(int)(Camera.position.X) * pixelsPerUnits +
+				(int)(Camera.Position.X) * pixelsPerUnits +
 				-halfWidth +
 				i * pixelsPerUnits;
 
 			Color lineColor = color; // backgroundColor * (yPos % (Units.PixelsPerUnit * 2) == 0 ? 1.2f : 1.08f);
 
-			spriteBatch.DrawLine(new Vector2(xPos, Camera.position.Y * pixelsPerUnits - halfHeight), mapHeight, 90f * (MathF.PI / 180f), lineColor);
+			spriteBatch.DrawLine(new Vector2(xPos, Camera.Position.Y * pixelsPerUnits - halfHeight), mapHeight, 90f * (MathF.PI / 180f), lineColor);
 		}
 	}
 }

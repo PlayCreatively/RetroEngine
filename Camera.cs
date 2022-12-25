@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
 
@@ -6,7 +7,20 @@ namespace RetroEngine;
 
 public static class Camera
 {
-	public static Vector2 position;
+	static GameObject gameObject;
+	public static Vector2 Position
+	{
+		get => gameObject.Position;
+		set => gameObject.Position = value;
+	}
+
+	public static void Initialize()
+	{
+		gameObject = new GameObject("Camera");
+		var collider = gameObject.AddComponent<ColliderComponent<BoundingRectangle>>();
+		collider.Shape = new BoundingRectangle(Point2.Zero, Units.resolution.ToVector2() * .5f);
+		collider.IsTrigger = true;
+	}
 
 	public enum ScreenPosition
 	{
@@ -15,7 +29,7 @@ public static class Camera
 
 	public static void PositionOnScreen(SpriteRenderer renderer, out ScreenPosition xPosition, out ScreenPosition yPosition)
 	{
-		Vector2 distanceFromCenter = -position + renderer.Position;
+		Vector2 distanceFromCenter = -Position + renderer.Position;
 		Vector2 distFromBounds = distanceFromCenter.Abs() - Units.unitsPerViewport;
 
 		xPosition = GetPosition(distFromBounds.X, renderer.Extents.X);
