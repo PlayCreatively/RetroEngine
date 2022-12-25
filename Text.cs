@@ -17,14 +17,14 @@ namespace RetroEngine
 		float xAlign => align switch
 		{
 			Align.Left => 0f,
-			Align.Middle => extents.X * .5f,
-			Align.Right => extents.X,
+			Align.Middle => -extents.X * .5f,
+			Align.Right => -extents.X,
 		};
 		float yAlign => verticalAlign switch
 		{
 			VerticalAlign.Bottom => 0f,
-			VerticalAlign.Middle => extents.Y * .5f,
-			VerticalAlign.Top => extents.Y,
+			VerticalAlign.Middle => -extents.Y * .5f,
+			VerticalAlign.Top => -extents.Y,
 		};
 		Vector2 alignment => new Vector2(xAlign, yAlign) * (Space == Space.Screen ? 1f : Units.Pixel2Unit);
 
@@ -71,7 +71,7 @@ namespace RetroEngine
 
 		public override void Draw(GameTime gameTime)
 		{
-			SpriteBatch.DrawString(font, value, DrawPositionWithoutOffset, Color, 0f, DrawOffset , 1f, SpriteEffects.FlipVertically, 0f);
+			SpriteBatch.DrawString(font, value, DrawPositionWithoutOffset, Color, 0f, -DrawOffset , 1f, SpriteEffects.FlipVertically, 0f);
 		}
 	}
 }
