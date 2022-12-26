@@ -126,6 +126,9 @@ public class GameLoop: Game
 			if (Components[i] is IComponent component && component.Enabled)
 				component.LateUpdate(gameTime);
 
+		for (int i = 0; i < IGameObject.internalGameObjects.Count; i++)
+			while (IGameObject.internalGameObjects[i].Disposed)
+				IGameObject.internalGameObjects[i].FinalDispose();
 	}
 
 	public void SetFullscreen(bool fullscreen)

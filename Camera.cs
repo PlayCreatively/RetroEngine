@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended;
+using RetroEngine.Entity;
 using System;
 using System.Collections.Generic;
 

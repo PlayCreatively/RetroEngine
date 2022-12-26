@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 public class PhysicsComponent: Component
 {

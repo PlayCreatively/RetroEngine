@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 public interface IHasExtents: IHasPosition
 {
@@ -64,8 +64,6 @@ public abstract class Renderer: Component, IRenderer
 
 	private bool _initialized;
 
-	private bool _disposed;
-
 	private int _drawOrder;
 
 	private bool _visible = true;
@@ -116,15 +114,11 @@ public abstract class Renderer: Component, IRenderer
 		}
 	}
 
-	protected override void Dispose(bool disposing)
+	protected override void Dispose()
 	{
-		if (!_disposed)
-		{
-			_disposed = true;
-			UnloadContent();
-
-			GameLoop.Main.renderables.Remove(this);
-		}
+		UnloadContent();
+		GameLoop.Main.renderables.Remove(this);
+		base.Dispose();
 	}
 
 	protected virtual void LoadContent() { }

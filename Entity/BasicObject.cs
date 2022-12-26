@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 /// <summary>
 /// Visual physics game object

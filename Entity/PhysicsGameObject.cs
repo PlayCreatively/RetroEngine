@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended;
-namespace RetroEngine;
+
+namespace RetroEngine.Entity;
 
 public class PhysicsGameObject: GameObject
 {

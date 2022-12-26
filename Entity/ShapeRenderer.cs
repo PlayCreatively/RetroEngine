@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using System;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 public class ShapeRenderer<T>: Renderer where T : struct, IShapeF
 {

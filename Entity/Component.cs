@@ -1,10 +1,11 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
-public interface IComponent: IGameComponent, IUpdateable, ILateUpdateable, IDisposable, IHasPosition
+public interface IComponent: IGameComponent, IUpdateable, ILateUpdateable, IHasPosition
 {
 	new bool Enabled { get; set; }
 	string Tag
@@ -13,6 +14,7 @@ public interface IComponent: IGameComponent, IUpdateable, ILateUpdateable, IDisp
 		set => GameObject.Tag = value;
 	}
 	IGameObject GameObject { get; }
+	internal void Dispose();
 	void Initialize(IGameObject gameObject);
 }
 
@@ -96,11 +98,6 @@ public abstract class Component: IComponent
 	}
 	public Component() : this(GameLoop.Main) { }
 
-	~Component()
-	{
-		Dispose(disposing: false);
-	}
-
 	void IGameComponent.Initialize() => Initialize();
 	protected virtual void Initialize() { }
 
@@ -132,17 +129,18 @@ public abstract class Component: IComponent
 		EnabledChanged?.Invoke(sender, args);
 	}
 
-	protected virtual void Dispose(bool disposing) { }
-
-	public void Dispose()
+	protected virtual void Dispose()
 	{
 		Enabled = false;
-		Dispose(disposing: true);
 		gameObject!.EnabledChanged -= OnGameObjectEnableChanged;
+		EnabledChanged = null;
+		UpdateOrderChanged = null;
 		gameObject.ComponentsIn.Remove(this);
 		gameObject = null!;
 		Game.Components.Remove(this);
 		Game = null!;
 		GC.SuppressFinalize(this);
 	}
+
+	void IComponent.Dispose() => Dispose();
 }

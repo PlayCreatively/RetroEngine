@@ -4,7 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using MonoGame.Extended;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 public class CollisionEventArgs: EventArgs
 {
@@ -81,7 +81,7 @@ public static class Collider
 
 	internal static void CheckCollisions()
 	{
-		var Colliders = Collider.colliders;
+		var Colliders = colliders;
 		for (int i = 0; i < Colliders.Count; i++)
 			for (int o = i + 1; o < Colliders.Count; o++)
 			{
@@ -92,7 +92,7 @@ public static class Collider
 				if (!collider1.Enabled || !collider2.Enabled)
 					continue;
 				// Skip collision check if one is trigger and other static
-				if ((collider1.IsStatic && collider2.IsTrigger) || (collider1.IsTrigger && collider2.IsStatic))
+				if (collider1.IsStatic && collider2.IsTrigger || collider1.IsTrigger && collider2.IsStatic)
 					continue;
 				// Skip collision check if both are static
 				if (collider1.IsStatic && collider2.IsStatic)
@@ -243,8 +243,8 @@ public static class Collider
 				dispx.Normalize();
 				dispy.Normalize();
 
-				dispx *= (circ.Radius + rect.Width / 2);
-				dispy *= (circ.Radius + rect.Height / 2);
+				dispx *= circ.Radius + rect.Width / 2;
+				dispy *= circ.Radius + rect.Height / 2;
 
 				if (dispx.LengthSquared() < dispy.LengthSquared())
 				{
@@ -297,21 +297,24 @@ public class ReactiveCollider<T>: ColliderComponent<T>, IReactableCollidable
 
 	void IReactableCollidable.OnCollision(CollisionEventArgs collisionInfo)
 	{
-		if (IsTrigger || collisionInfo.Other.IsTrigger)
+		if (!IsTrigger && !collisionInfo.Other.IsTrigger)
 		{
-			OnCollisionEv?.Invoke(collisionInfo);
-			return;
+			var penVec = collisionInfo.PenetrationVector;
+
+			//if both objects are not static: displace each object by half the PenetrationVector.
+			if (!IsStatic && !collisionInfo.Other.IsStatic)
+				GameObject.Position += penVec * .5f;
+			else
+				GameObject.Position += penVec;
 		}
 
-		var penVec = collisionInfo.PenetrationVector;
-
-		//if both objects are not static: displace each object by half the PenetrationVector.
-		if (!IsStatic && !collisionInfo.Other.IsStatic)
-			GameObject.Position += penVec * .5f;
-		else
-			GameObject.Position += penVec;
-
 		OnCollisionEv?.Invoke(collisionInfo);
+	}
+
+	protected override void Dispose()
+	{
+		OnCollisionEv = null;
+		base.Dispose();
 	}
 }
 
@@ -370,12 +373,10 @@ public class ColliderComponent<T>: Component, ICollidable
 		set => GameObject.Position = value - Offset;
 	}
 
-	protected override void Dispose(bool disposing)
+	protected override void Dispose()
 	{
-		if (true)
-		{
-			Collider.RemoveFromSimulation(this);
-		}
+		Collider.RemoveFromSimulation(this);
+		base.Dispose();
 	}
 
 	protected override void Initialize()

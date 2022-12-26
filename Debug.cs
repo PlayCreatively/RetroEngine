@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using MonoGame.Extended.BitmapFonts;
+using RetroEngine.Entity;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;

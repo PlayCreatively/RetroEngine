@@ -2,8 +2,9 @@
 using MonoGame.Extended;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
-namespace RetroEngine;
+namespace RetroEngine.Entity;
 
 public interface IRequire<T>: IRequire where T : IComponent
 {
@@ -48,6 +49,7 @@ public interface IGameObject: IHasPosition, IHasParent, IHasLayerFlag, IDisposeB
 	string Name { get; }
 	string Tag { get; set; }
 	bool Enabled { get; set; }
+	bool Disposed { get; }
 	event EventHandler<EventArgs> EnabledChanged;
 
 	IReadOnlyList<IComponent> Components { get; }
@@ -55,15 +57,21 @@ public interface IGameObject: IHasPosition, IHasParent, IHasLayerFlag, IDisposeB
 	/// Internal list of components
 	/// </summary>
 	internal List<IComponent> ComponentsIn { get; }
+	internal static readonly List<IGameObject> internalGameObjects = new List<IGameObject>();
+	internal void FinalDispose();
+	public static IReadOnlyList<IGameObject> GameObjects => internalGameObjects;
 
 }
 
 
 public class GameObject: IGameObject
 {
+
 	readonly string name;
 	public string Name => name;
 	public string Tag { get; set; }
+	public bool Disposed => _disposed;
+	bool _disposed;
 
 	/// <summary>
 	/// Overrides containing <see cref="Component"/>s' enabled state.
@@ -136,7 +144,11 @@ public class GameObject: IGameObject
 
 	public override string ToString() => name;
 
-	public virtual void Dispose()
+	public virtual void Dispose() => _disposed = true;
+
+	void IGameObject.FinalDispose() => FinalDispose();
+
+	protected virtual void FinalDispose()
 	{
 		OnDispose?.Invoke();
 
@@ -144,6 +156,7 @@ public class GameObject: IGameObject
 			components[0].Dispose();
 		components.Clear();
 
+		IGameObject.internalGameObjects.Remove(this);
 		Parent = null;
 
 		GC.SuppressFinalize(this);
@@ -152,6 +165,7 @@ public class GameObject: IGameObject
 	public GameObject(string name)
 	{
 		this.name = name;
+		IGameObject.internalGameObjects.Add(this);
 	}
 
 	public GameObject(string name, params IComponent[] components) : this(name)
@@ -159,4 +173,6 @@ public class GameObject: IGameObject
 		for (int i = 0; i < components.Length; i++)
 			components[i].Initialize(this);
 	}
+
+	public static implicit operator bool(GameObject obj) => obj != null && !obj._disposed;
 }
