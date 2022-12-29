@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
-using MonoGame.Extended.BitmapFonts;
+using RetroEngine.Text;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -33,7 +33,7 @@ public static class Debug
 		if (scale == default)
 			scale = Vector2.One;
 		if (font == default)
-			font = GameLoop.Main.Content.Load<SpriteFont>(@"fonts\default");
+			font = TextSetting.DefaultFont;
 
 		spriteDrawCommands[(int)drawSpace].Push(spriteBatch => spriteBatch.DrawString(font, text, position.DrawPosition(Space.World), color, rotation, Vector2.Zero, scale, SpriteEffects.FlipVertically, layerDepth));
 	}
