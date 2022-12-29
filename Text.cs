@@ -4,6 +4,18 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace RetroEngine.Text;
 
+public static class TextExtensions
+{
+	public static void Draw(this SpriteBatch spriteBatch, string text, in Vector2 position, Space space = Space.Screen)
+		=> Draw(spriteBatch, text, position, TextSetting.Default, Color.White, space);
+	public static void Draw(this SpriteBatch spriteBatch, string text, in Vector2 position, in TextSetting setting, Color color, Space space = Space.Screen)
+		=> Draw(spriteBatch, new Text(text, setting), position, color, space);
+	public static void Draw(this SpriteBatch spriteBatch, in Text text, in Vector2 position, Color color, Space space = Space.Screen)
+	{
+		spriteBatch.DrawString(text.Setting.Font, text.Value, position.DrawPosition(space), color, 0f, text.Alignment * (space == Space.Screen ? 1f : Units.Pixel2Unit), 1f, SpriteEffects.None, 0);
+	}
+}
+
 public struct Text
 {
 	public TextSetting Setting { get; set; } = TextSetting.Default;
@@ -64,6 +76,8 @@ public struct TextSetting
 	public static SpriteFont LoadFont(string font) => GameLoop.Main.Content.Load<SpriteFont>(@"fonts\" + font);
 
 	public Vector2 CalculateExtents(string text) => Font.MeasureString(text);
+
+	public Text MakeText(string value) => new Text(value, this);
 
 	public TextSetting() : this(DefaultFont, Align.Left, VerticalAlign.Bottom) { }
 	public TextSetting(Align align = Align.Left, VerticalAlign verticalAlign = VerticalAlign.Bottom) :
