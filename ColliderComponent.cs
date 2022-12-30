@@ -91,9 +91,9 @@ public static class Collider
 				// Skip collision check if either is disabled
 				if (!collider1.Enabled || !collider2.Enabled)
 					continue;
-				// Skip collision check if one is trigger and other static
-				if ((collider1.IsStatic && collider2.IsTrigger) || (collider1.IsTrigger && collider2.IsStatic))
-					continue;
+				//// Skip collision check if one is trigger and other static
+				//if ((collider1.IsStatic && collider2.IsTrigger) || (collider1.IsTrigger && collider2.IsStatic))
+				//	continue;
 				// Skip collision check if both are static
 				if (collider1.IsStatic && collider2.IsStatic)
 					continue;

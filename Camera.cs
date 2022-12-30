@@ -8,6 +8,7 @@ namespace RetroEngine;
 public static class Camera
 {
 	static GameObject gameObject;
+	public static GameObject GameObject => gameObject;
 	public static Vector2 Position
 	{
 		get => gameObject.Position;
@@ -18,7 +19,7 @@ public static class Camera
 	{
 		gameObject = new GameObject("Camera");
 		var collider = gameObject.AddComponent<ColliderComponent<BoundingRectangle>>();
-		collider.Shape = new BoundingRectangle(Point2.Zero, Units.resolution.ToVector2() * .5f);
+		collider.Shape = new BoundingRectangle(Point2.Zero, Units.resolution.ToVector2() * .5f * Units.Pixel2Unit);
 		collider.IsTrigger = true;
 	}
 
